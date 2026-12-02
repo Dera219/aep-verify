@@ -6,6 +6,8 @@
     aep-verify canon FILE                         print canonical bytes and SHA-256 of a JSON file
     aep-verify demo [--out DIR]                   produce, export and attack a worked dispute
     aep-verify proposals [--out DIR]              prototype vectors for upstream #102 and #104
+    aep-verify upstream-vectors [--out DIR]       vectors for upstream #98, #101, #103 and #79
+    aep-verify rule7-vectors [--out DIR]          candidate vector (g) cases for upstream #108
 
 Exit status: 0 when everything passed / is valid, 1 when a check failed, 2 on bad input.
 """
@@ -223,6 +225,20 @@ def _emit(payload: dict[str, Any], as_json: bool, errors: list[str], warnings: l
         print(f"  warning: {line}")
 
 
+def cmd_rule7_vectors(args: argparse.Namespace) -> int:
+    from .rule7_vectors import format_report, run  # upstream #108 proposal, not v1.0.3
+
+    out = Path(args.out)
+    if out.exists() and not out.is_dir():
+        raise SystemExit(f"not a directory: {out}")
+    try:
+        results = run(out)
+    except OSError as exc:
+        raise SystemExit(f"cannot write {out}: {exc}") from exc
+    print(format_report(results))
+    return 0 if all(row["match"] for row in results["rows"]) else 1
+
+
 def cmd_upstream_vectors(args: argparse.Namespace) -> int:
     from .upstream_vectors import format_report, run  # requested upstream #98 / #101, not rc.2
 
@@ -297,6 +313,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--out", default="vectors/proposals", help="output directory (default: vectors/proposals)"
     )
     p.set_defaults(func=cmd_upstream_vectors)
+
+    p = sub.add_parser(
+        "rule7-vectors",
+        help="candidate vector (g) cases for upstream #108 (x402 rule 7, published vs reworded)",
+    )
+    p.add_argument(
+        "--out", default="vectors/proposals", help="output directory (default: vectors/proposals)"
+    )
+    p.set_defaults(func=cmd_rule7_vectors)
     return parser
 
 

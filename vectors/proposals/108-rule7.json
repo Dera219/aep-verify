@@ -1,0 +1,612 @@
+{
+  "description": "Candidate vector (g) cases for upstream #108: §3.9.11 rule 7 (x402 payer authorization) as published in v1.0.3 and as reworded on #108. Test keys, addresses and transaction hashes only; none is on any chain. chain_state is input, not looked up. 'undefined' means the text gives no outcome for the input.",
+  "sources": {
+    "aep": "spec/aep-v1.0.3.html §3.9.10, §3.9.11 rule 7, §5",
+    "rewording": "A-Comm-Tech/a-comm-evidence-protocol#108, editor comment 2026-11-13",
+    "x402": "x402-foundation/x402@14bc0fbf784914a6eb24bf87cdcd8d827e2b3ff3 specs/schemes/exact/scheme_exact_evm.md and typescript/packages/mechanisms/evm/src/constants.ts"
+  },
+  "test_keys": [
+    {
+      "label": "payer",
+      "private_key": "0x9d65da189215644f7fb074450d181c209299f20758b0f144d7e533e7a3c1e778",
+      "address": "0xb58EDBC608E18BA883d642dDf75648a148A16e09"
+    },
+    {
+      "label": "other signer",
+      "private_key": "0xc48261f11fb24b8378bba1e8c106f0fa699a042fe63ce3e0340641c8e18ddbd6",
+      "address": "0x8E15E629ABAe97701C0eDA835b059765ba69826A"
+    },
+    {
+      "label": "contract owner",
+      "private_key": "0xaecfb72438df5cbb1fa7effc251bd1287c8e71ca36fb3999f39d66d42c012bf9",
+      "address": "0x3f40aF2be5cADde07774b05e48d697EDC807504c"
+    }
+  ],
+  "contract_payer": "0xc95a824552e10D21CEfE259D292ff38234B380e5",
+  "cases": [
+    {
+      "name": "eip3009-eoa-match",
+      "description": "EIP-3009 payment signed by an EOA payer; the signature recovers to payer.",
+      "http_payment": {
+        "x402_version": 2,
+        "x402_payment_signature": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsibmFtZSI6IlVTREMiLCJ2ZXJzaW9uIjoiMiJ9LCJtYXhUaW1lb3V0U2Vjb25kcyI6NjAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHhiNThFREJDNjA4RTE4QkE4ODNkNjQyZERmNzU2NDhhMTQ4QTE2ZTA5Iiwibm9uY2UiOiIweDgwMzIwNzJkNTljMDdjNDcyZDdhMGQ0YWQ2ZDdjYTAzNDVjYWNiNGI5OTZlNzc0ZTNlOTY0YzRhYWVjZjIxYTUiLCJ0byI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInZhbGlkQWZ0ZXIiOiIxNzQwNjcyMDg5IiwidmFsaWRCZWZvcmUiOiIxNzQwNjcyMTU0IiwidmFsdWUiOiIxMDAwMCJ9LCJzaWduYXR1cmUiOiIweDc3NzRlNDk4Y2VmNTVhYzQ5NGVjMzljMzY2NTY4NzNlNTYxMzVlNWFjYTU3NzhkOTFmYTgwOTAwMDBjZWNkNzU2NjA1YTI2MDBkYTQ4ZDc3NzgzZjNmYTdiYTE4NmU3MDVjZDcyZjNkZmNjNTFhOTdlNDc0NDk5YTExNjc2M2VmMWIifSwieDQwMlZlcnNpb24iOjJ9",
+        "scheme": "exact",
+        "network": "eip155:84532",
+        "transaction_hash": "0xbf74e49e73941b81b28145c9f2d8a839556c1fef9b4f66958947d299c15baa17",
+        "payer": "0xb58EDBC608E18BA883d642dDf75648a148A16e09",
+        "pay_to": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+        "amount_atomic": "10000",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "settlement_finalized": true,
+        "partial_settlement": false,
+        "nonce": "0x8032072d59c07c472d7a0d4ad6d7ca0345cacb4b996e774e3e964c4aaecf21a5",
+        "valid_after": 1740672089,
+        "valid_before": 1740672154
+      },
+      "chain_state": {
+        "payer_has_code_at_settlement_block": null
+      },
+      "expected": {
+        "published_v1_0_3": {
+          "status": "verified",
+          "unverifiable_reason": null
+        },
+        "proposed_108": {
+          "status": "verified",
+          "unverifiable_reason": null
+        },
+        "proposed_108_with_eip2098": {
+          "status": "verified",
+          "unverifiable_reason": null
+        }
+      }
+    },
+    {
+      "name": "eip3009-v1-legacy-network",
+      "description": "Same signature in an x402 v1 envelope with the legacy network name base-sepolia. §3.9.10 normalizes it to eip155:84532, so rule 7 applies. v1 payloads do not echo the requirements, so the EIP-712 domain comes from x402_payment_required.",
+      "http_payment": {
+        "x402_version": 1,
+        "x402_payment_signature": "eyJuZXR3b3JrIjoiYmFzZS1zZXBvbGlhIiwicGF5bG9hZCI6eyJhdXRob3JpemF0aW9uIjp7ImZyb20iOiIweGI1OEVEQkM2MDhFMThCQTg4M2Q2NDJkRGY3NTY0OGExNDhBMTZlMDkiLCJub25jZSI6IjB4ODAzMjA3MmQ1OWMwN2M0NzJkN2EwZDRhZDZkN2NhMDM0NWNhY2I0Yjk5NmU3NzRlM2U5NjRjNGFhZWNmMjFhNSIsInRvIjoiMHgyMDk2OTNCYzZhZmMwQzUzMjhiQTM2RmFGMDNDNTE0RUYzMTIyODdDIiwidmFsaWRBZnRlciI6IjE3NDA2NzIwODkiLCJ2YWxpZEJlZm9yZSI6IjE3NDA2NzIxNTQiLCJ2YWx1ZSI6IjEwMDAwIn0sInNpZ25hdHVyZSI6IjB4Nzc3NGU0OThjZWY1NWFjNDk0ZWMzOWMzNjY1Njg3M2U1NjEzNWU1YWNhNTc3OGQ5MWZhODA5MDAwMGNlY2Q3NTY2MDVhMjYwMGRhNDhkNzc3ODNmM2ZhN2JhMTg2ZTcwNWNkNzJmM2RmY2M1MWE5N2U0NzQ0OTlhMTE2NzYzZWYxYiJ9LCJzY2hlbWUiOiJleGFjdCIsIng0MDJWZXJzaW9uIjoxfQ==",
+        "scheme": "exact",
+        "network": "base-sepolia",
+        "transaction_hash": "0xfefac591b17477cc6995228ae0e8b502c8a6441e4228fc1e538eaf6e70c90751",
+        "payer": "0xb58EDBC608E18BA883d642dDf75648a148A16e09",
+        "pay_to": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+        "amount_atomic": "10000",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "settlement_finalized": true,
+        "partial_settlement": false,
+        "x402_payment_required": "eyJhY2NlcHRzIjpbeyJhc3NldCI6IjB4MDM2Q2JENTM4NDJjNTQyNjYzNGU3OTI5NTQxZUMyMzE4ZjNkQ0Y3ZSIsImRlc2NyaXB0aW9uIjoidGVzdCByZXNvdXJjZSIsImV4dHJhIjp7Im5hbWUiOiJVU0RDIiwidmVyc2lvbiI6IjIifSwibWF4QW1vdW50UmVxdWlyZWQiOiIxMDAwMCIsIm1heFRpbWVvdXRTZWNvbmRzIjo2MCwibWltZVR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwibmV0d29yayI6ImJhc2Utc2Vwb2xpYSIsInBheVRvIjoiMHgyMDk2OTNCYzZhZmMwQzUzMjhiQTM2RmFGMDNDNTE0RUYzMTIyODdDIiwicmVzb3VyY2UiOiJodHRwczovL2FwaS5leGFtcGxlLmNvbS9wcmVtaXVtLWRhdGEiLCJzY2hlbWUiOiJleGFjdCJ9XSwiZXJyb3IiOiIiLCJ4NDAyVmVyc2lvbiI6MX0=",
+        "nonce": "0x8032072d59c07c472d7a0d4ad6d7ca0345cacb4b996e774e3e964c4aaecf21a5",
+        "valid_after": 1740672089,
+        "valid_before": 1740672154
+      },
+      "chain_state": {
+        "payer_has_code_at_settlement_block": null
+      },
+      "expected": {
+        "published_v1_0_3": {
+          "status": "verified",
+          "unverifiable_reason": null
+        },
+        "proposed_108": {
+          "status": "verified",
+          "unverifiable_reason": null
+        },
+        "proposed_108_with_eip2098": {
+          "status": "verified",
+          "unverifiable_reason": null
+        }
+      }
+    },
+    {
+      "name": "permit2-eoa-match",
+      "description": "Permit2 payment signed by an EOA payer with a 65-byte signature.",
+      "http_payment": {
+        "x402_version": 2,
+        "x402_payment_signature": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXNzZXRUcmFuc2Zlck1ldGhvZCI6InBlcm1pdDIiLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjo2MCwibmV0d29yayI6ImVpcDE1NTo4NDUzMiIsInBheVRvIjoiMHgyMDk2OTNCYzZhZmMwQzUzMjhiQTM2RmFGMDNDNTE0RUYzMTIyODdDIiwic2NoZW1lIjoiZXhhY3QifSwicGF5bG9hZCI6eyJwZXJtaXQyQXV0aG9yaXphdGlvbiI6eyJkZWFkbGluZSI6IjE3NDA2NzIxNTQiLCJmcm9tIjoiMHhiNThFREJDNjA4RTE4QkE4ODNkNjQyZERmNzU2NDhhMTQ4QTE2ZTA5Iiwibm9uY2UiOiIxMjI5ODg1OTM4NzA3NjcyNjIzNTgzOTQxNTQ1NTM1NDQxNTc3ODk0NzMxOTUyNjU4MzEzNDc0NTU5ODA2NDc4NDY2MDEzOTYxNDYzNSIsInBlcm1pdHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsInRva2VuIjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIn0sInNwZW5kZXIiOiIweDQwMjA4NWMyNDhFZUEyN0Q5MkU4YjMwYjJDNThlZDA3ZjlFMjAwMDEiLCJ3aXRuZXNzIjp7InRvIjoiMHgyMDk2OTNCYzZhZmMwQzUzMjhiQTM2RmFGMDNDNTE0RUYzMTIyODdDIiwidmFsaWRBZnRlciI6IjE3NDA2NzIwODkifX0sInNpZ25hdHVyZSI6IjB4MDYyMzdmMmU1Nzk0MTI1ZThjYzYxMzM2MTczNGJmZWNhZjA1MDk4NjQwNjFhZjY0NjAwNzE4Mzk2NjRkZWY2NjQ0MTJhMjZiNzZiYjE3M2ZkZDkxMmVhMTEyOWUyMmZlNzY2MjBlZjkyZjk0MTVjMTAwZmQ4NmI0NWIyOWYxODMxYyJ9LCJ4NDAyVmVyc2lvbiI6Mn0=",
+        "scheme": "exact",
+        "network": "eip155:84532",
+        "transaction_hash": "0xb6c887d068a5f66e106d2afb4b8161b5f379f24d49f33599078e9c86f9d98e63",
+        "payer": "0xb58EDBC608E18BA883d642dDf75648a148A16e09",
+        "pay_to": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+        "amount_atomic": "10000",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "settlement_finalized": true,
+        "partial_settlement": false
+      },
+      "chain_state": {
+        "payer_has_code_at_settlement_block": null
+      },
+      "expected": {
+        "published_v1_0_3": {
+          "status": "verified",
+          "unverifiable_reason": null
+        },
+        "proposed_108": {
+          "status": "verified",
+          "unverifiable_reason": null
+        },
+        "proposed_108_with_eip2098": {
+          "status": "verified",
+          "unverifiable_reason": null
+        }
+      }
+    },
+    {
+      "name": "eoa-mismatch-no-code",
+      "description": "Signed by a key other than payer's. The verifier established that payer had no contract code at the settlement block, so a mismatch is a failure.",
+      "http_payment": {
+        "x402_version": 2,
+        "x402_payment_signature": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsibmFtZSI6IlVTREMiLCJ2ZXJzaW9uIjoiMiJ9LCJtYXhUaW1lb3V0U2Vjb25kcyI6NjAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHhiNThFREJDNjA4RTE4QkE4ODNkNjQyZERmNzU2NDhhMTQ4QTE2ZTA5Iiwibm9uY2UiOiIweDgwMzIwNzJkNTljMDdjNDcyZDdhMGQ0YWQ2ZDdjYTAzNDVjYWNiNGI5OTZlNzc0ZTNlOTY0YzRhYWVjZjIxYTUiLCJ0byI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInZhbGlkQWZ0ZXIiOiIxNzQwNjcyMDg5IiwidmFsaWRCZWZvcmUiOiIxNzQwNjcyMTU0IiwidmFsdWUiOiIxMDAwMCJ9LCJzaWduYXR1cmUiOiIweDZhYWI5YThkMTMyY2ZjMjg4YTI5NWYxZTlmODI0ZWEyOWUwZTkyYWUxYjM2MmZmZjQwZTA3MWM3NmYwYWFmN2ExNWM5NTBhNzIwMTdkNDExNGQ0ZDE5YjJhNDg2YzRiZDJiZTVmMjg0NWNmNzUwMWUzYTBhOWY4NjYyMzgwZTllMWIifSwieDQwMlZlcnNpb24iOjJ9",
+        "scheme": "exact",
+        "network": "eip155:84532",
+        "transaction_hash": "0x5a963739a8f7a9b82c418ac69982ec260ac56f7b6e3152af6ec60b07b33f9912",
+        "payer": "0xb58EDBC608E18BA883d642dDf75648a148A16e09",
+        "pay_to": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+        "amount_atomic": "10000",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "settlement_finalized": true,
+        "partial_settlement": false,
+        "nonce": "0x8032072d59c07c472d7a0d4ad6d7ca0345cacb4b996e774e3e964c4aaecf21a5",
+        "valid_after": 1740672089,
+        "valid_before": 1740672154
+      },
+      "chain_state": {
+        "payer_has_code_at_settlement_block": false
+      },
+      "expected": {
+        "published_v1_0_3": {
+          "status": "failed",
+          "unverifiable_reason": null
+        },
+        "proposed_108": {
+          "status": "failed",
+          "unverifiable_reason": null
+        },
+        "proposed_108_with_eip2098": {
+          "status": "failed",
+          "unverifiable_reason": null
+        }
+      }
+    },
+    {
+      "name": "contract-payer-code-present",
+      "description": "payer is a contract account (EIP-1271) whose owner key signed a 65-byte signature. Recovery returns the owner, not payer. The verifier established that payer had code at the settlement block, so rule 7 has no rule for it.",
+      "http_payment": {
+        "x402_version": 2,
+        "x402_payment_signature": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsibmFtZSI6IlVTREMiLCJ2ZXJzaW9uIjoiMiJ9LCJtYXhUaW1lb3V0U2Vjb25kcyI6NjAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHhjOTVhODI0NTUyZTEwRDIxQ0VmRTI1OUQyOTJmZjM4MjM0QjM4MGU1Iiwibm9uY2UiOiIweDgwMzIwNzJkNTljMDdjNDcyZDdhMGQ0YWQ2ZDdjYTAzNDVjYWNiNGI5OTZlNzc0ZTNlOTY0YzRhYWVjZjIxYTUiLCJ0byI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInZhbGlkQWZ0ZXIiOiIxNzQwNjcyMDg5IiwidmFsaWRCZWZvcmUiOiIxNzQwNjcyMTU0IiwidmFsdWUiOiIxMDAwMCJ9LCJzaWduYXR1cmUiOiIweDliMzhjNTEzNGM4MzhlNmM2ZGIxYThlNDQ1YmIyYTRhMDFlNzgzYTU5NmNhZGVhM2Y2MzQ1Mzk2MTI1ZmUwODUyNDk0YmY4OWYwOTJhYjA0ZTI0OWEwZGMwOWFiZTM2NWRiOWRmOWIxM2E4ZWNiYTE4MDFhMjkzYjM5Nzc2OTZmMWMifSwieDQwMlZlcnNpb24iOjJ9",
+        "scheme": "exact",
+        "network": "eip155:84532",
+        "transaction_hash": "0xfef66893aca90482534b71d89b9770dd51ffce3e329efc3a332f13a210473358",
+        "payer": "0xc95a824552e10D21CEfE259D292ff38234B380e5",
+        "pay_to": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+        "amount_atomic": "10000",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "settlement_finalized": true,
+        "partial_settlement": false,
+        "nonce": "0x8032072d59c07c472d7a0d4ad6d7ca0345cacb4b996e774e3e964c4aaecf21a5",
+        "valid_after": 1740672089,
+        "valid_before": 1740672154
+      },
+      "chain_state": {
+        "payer_has_code_at_settlement_block": true
+      },
+      "expected": {
+        "published_v1_0_3": {
+          "status": "failed",
+          "unverifiable_reason": null
+        },
+        "proposed_108": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        },
+        "proposed_108_with_eip2098": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        }
+      }
+    },
+    {
+      "name": "contract-payer-state-unknown",
+      "description": "Same bytes as contract-payer-code-present, but the verifier could not establish whether payer had code. An offline verifier cannot tell this from a forged signature.",
+      "http_payment": {
+        "x402_version": 2,
+        "x402_payment_signature": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsibmFtZSI6IlVTREMiLCJ2ZXJzaW9uIjoiMiJ9LCJtYXhUaW1lb3V0U2Vjb25kcyI6NjAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHhjOTVhODI0NTUyZTEwRDIxQ0VmRTI1OUQyOTJmZjM4MjM0QjM4MGU1Iiwibm9uY2UiOiIweDgwMzIwNzJkNTljMDdjNDcyZDdhMGQ0YWQ2ZDdjYTAzNDVjYWNiNGI5OTZlNzc0ZTNlOTY0YzRhYWVjZjIxYTUiLCJ0byI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInZhbGlkQWZ0ZXIiOiIxNzQwNjcyMDg5IiwidmFsaWRCZWZvcmUiOiIxNzQwNjcyMTU0IiwidmFsdWUiOiIxMDAwMCJ9LCJzaWduYXR1cmUiOiIweDliMzhjNTEzNGM4MzhlNmM2ZGIxYThlNDQ1YmIyYTRhMDFlNzgzYTU5NmNhZGVhM2Y2MzQ1Mzk2MTI1ZmUwODUyNDk0YmY4OWYwOTJhYjA0ZTI0OWEwZGMwOWFiZTM2NWRiOWRmOWIxM2E4ZWNiYTE4MDFhMjkzYjM5Nzc2OTZmMWMifSwieDQwMlZlcnNpb24iOjJ9",
+        "scheme": "exact",
+        "network": "eip155:84532",
+        "transaction_hash": "0xfef66893aca90482534b71d89b9770dd51ffce3e329efc3a332f13a210473358",
+        "payer": "0xc95a824552e10D21CEfE259D292ff38234B380e5",
+        "pay_to": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+        "amount_atomic": "10000",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "settlement_finalized": true,
+        "partial_settlement": false,
+        "nonce": "0x8032072d59c07c472d7a0d4ad6d7ca0345cacb4b996e774e3e964c4aaecf21a5",
+        "valid_after": 1740672089,
+        "valid_before": 1740672154
+      },
+      "chain_state": {
+        "payer_has_code_at_settlement_block": null
+      },
+      "expected": {
+        "published_v1_0_3": {
+          "status": "failed",
+          "unverifiable_reason": null
+        },
+        "proposed_108": {
+          "status": "unverifiable",
+          "unverifiable_reason": "state_unavailable"
+        },
+        "proposed_108_with_eip2098": {
+          "status": "unverifiable",
+          "unverifiable_reason": "state_unavailable"
+        }
+      }
+    },
+    {
+      "name": "mismatch-no-transaction-hash",
+      "description": "Mismatched signer on a payment sealed before settlement: no transaction_hash. The verifier knows payer has no code today, but there is no settlement block to check it at, so the result falls to state_unavailable (#108, second comment, point 2).",
+      "http_payment": {
+        "x402_version": 2,
+        "x402_payment_signature": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsibmFtZSI6IlVTREMiLCJ2ZXJzaW9uIjoiMiJ9LCJtYXhUaW1lb3V0U2Vjb25kcyI6NjAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHhiNThFREJDNjA4RTE4QkE4ODNkNjQyZERmNzU2NDhhMTQ4QTE2ZTA5Iiwibm9uY2UiOiIweDgwMzIwNzJkNTljMDdjNDcyZDdhMGQ0YWQ2ZDdjYTAzNDVjYWNiNGI5OTZlNzc0ZTNlOTY0YzRhYWVjZjIxYTUiLCJ0byI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInZhbGlkQWZ0ZXIiOiIxNzQwNjcyMDg5IiwidmFsaWRCZWZvcmUiOiIxNzQwNjcyMTU0IiwidmFsdWUiOiIxMDAwMCJ9LCJzaWduYXR1cmUiOiIweDZhYWI5YThkMTMyY2ZjMjg4YTI5NWYxZTlmODI0ZWEyOWUwZTkyYWUxYjM2MmZmZjQwZTA3MWM3NmYwYWFmN2ExNWM5NTBhNzIwMTdkNDExNGQ0ZDE5YjJhNDg2YzRiZDJiZTVmMjg0NWNmNzUwMWUzYTBhOWY4NjYyMzgwZTllMWIifSwieDQwMlZlcnNpb24iOjJ9",
+        "scheme": "exact",
+        "network": "eip155:84532",
+        "transaction_hash": null,
+        "payer": "0xb58EDBC608E18BA883d642dDf75648a148A16e09",
+        "pay_to": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+        "amount_atomic": "10000",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "settlement_finalized": false,
+        "partial_settlement": false,
+        "nonce": "0x8032072d59c07c472d7a0d4ad6d7ca0345cacb4b996e774e3e964c4aaecf21a5",
+        "valid_after": 1740672089,
+        "valid_before": 1740672154
+      },
+      "chain_state": {
+        "payer_has_code_at_settlement_block": false
+      },
+      "expected": {
+        "published_v1_0_3": {
+          "status": "failed",
+          "unverifiable_reason": null
+        },
+        "proposed_108": {
+          "status": "unverifiable",
+          "unverifiable_reason": "state_unavailable"
+        },
+        "proposed_108_with_eip2098": {
+          "status": "unverifiable",
+          "unverifiable_reason": "state_unavailable"
+        }
+      }
+    },
+    {
+      "name": "erc6492-counterfactual-payer",
+      "description": "Counterfactual payer: the owner signature wrapped per ERC-6492 (abi.encode(factory, calldata, signature) followed by the magic suffix).",
+      "http_payment": {
+        "x402_version": 2,
+        "x402_payment_signature": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsibmFtZSI6IlVTREMiLCJ2ZXJzaW9uIjoiMiJ9LCJtYXhUaW1lb3V0U2Vjb25kcyI6NjAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHhjOTVhODI0NTUyZTEwRDIxQ0VmRTI1OUQyOTJmZjM4MjM0QjM4MGU1Iiwibm9uY2UiOiIweDgwMzIwNzJkNTljMDdjNDcyZDdhMGQ0YWQ2ZDdjYTAzNDVjYWNiNGI5OTZlNzc0ZTNlOTY0YzRhYWVjZjIxYTUiLCJ0byI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInZhbGlkQWZ0ZXIiOiIxNzQwNjcyMDg5IiwidmFsaWRCZWZvcmUiOiIxNzQwNjcyMTU0IiwidmFsdWUiOiIxMDAwMCJ9LCJzaWduYXR1cmUiOiIweDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMGZkZWYyYTk1NDQxMTc3MWE2YzY2ZWQ5ZWNmNDExMDJhMDBjYjE2MGUwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDYwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBhMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMjBmNzFmNTY5NzJiNGY5ZTc4OTU0MWRhMzBiNDU1YzFiYWYzZDcwNTFhZjYzN2JjODMwNDhhMjI2OTE4MWQyNGVkMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA0MTliMzhjNTEzNGM4MzhlNmM2ZGIxYThlNDQ1YmIyYTRhMDFlNzgzYTU5NmNhZGVhM2Y2MzQ1Mzk2MTI1ZmUwODUyNDk0YmY4OWYwOTJhYjA0ZTI0OWEwZGMwOWFiZTM2NWRiOWRmOWIxM2E4ZWNiYTE4MDFhMjkzYjM5Nzc2OTZmMWMwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDY0OTI2NDkyNjQ5MjY0OTI2NDkyNjQ5MjY0OTI2NDkyNjQ5MjY0OTI2NDkyNjQ5MjY0OTI2NDkyNjQ5MjY0OTIifSwieDQwMlZlcnNpb24iOjJ9",
+        "scheme": "exact",
+        "network": "eip155:84532",
+        "transaction_hash": "0x4c6b36973b0a492e600b50efbc0cd89036887adc8c56ad5e559de144fe4730c7",
+        "payer": "0xc95a824552e10D21CEfE259D292ff38234B380e5",
+        "pay_to": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+        "amount_atomic": "10000",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "settlement_finalized": true,
+        "partial_settlement": false,
+        "nonce": "0x8032072d59c07c472d7a0d4ad6d7ca0345cacb4b996e774e3e964c4aaecf21a5",
+        "valid_after": 1740672089,
+        "valid_before": 1740672154
+      },
+      "chain_state": {
+        "payer_has_code_at_settlement_block": null
+      },
+      "expected": {
+        "published_v1_0_3": {
+          "status": "undefined",
+          "unverifiable_reason": null
+        },
+        "proposed_108": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        },
+        "proposed_108_with_eip2098": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        }
+      }
+    },
+    {
+      "name": "eip1271-130-byte-signature",
+      "description": "Contract payer whose wallet takes two concatenated owner signatures (130 bytes), a multisig format chosen by the wallet.",
+      "http_payment": {
+        "x402_version": 2,
+        "x402_payment_signature": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsibmFtZSI6IlVTREMiLCJ2ZXJzaW9uIjoiMiJ9LCJtYXhUaW1lb3V0U2Vjb25kcyI6NjAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHhjOTVhODI0NTUyZTEwRDIxQ0VmRTI1OUQyOTJmZjM4MjM0QjM4MGU1Iiwibm9uY2UiOiIweDgwMzIwNzJkNTljMDdjNDcyZDdhMGQ0YWQ2ZDdjYTAzNDVjYWNiNGI5OTZlNzc0ZTNlOTY0YzRhYWVjZjIxYTUiLCJ0byI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInZhbGlkQWZ0ZXIiOiIxNzQwNjcyMDg5IiwidmFsaWRCZWZvcmUiOiIxNzQwNjcyMTU0IiwidmFsdWUiOiIxMDAwMCJ9LCJzaWduYXR1cmUiOiIweDliMzhjNTEzNGM4MzhlNmM2ZGIxYThlNDQ1YmIyYTRhMDFlNzgzYTU5NmNhZGVhM2Y2MzQ1Mzk2MTI1ZmUwODUyNDk0YmY4OWYwOTJhYjA0ZTI0OWEwZGMwOWFiZTM2NWRiOWRmOWIxM2E4ZWNiYTE4MDFhMjkzYjM5Nzc2OTZmMWMzZDExZTBiMjE3MzgxN2Q0OGJmMjI4MmY0NmViOTU4YzEzODA2Yjg5NjMyY2I0NzYyM2VjODhlYTkzZjA3Y2I3NzRmZjNkMjhkNWMzNmM3NDFkMGM1NTFiZjY5NDZjNzZlMDA0ZmY1OGE4MmRlODg1NmNkNjU1ZGFhMDJmNzBhNDFiIn0sIng0MDJWZXJzaW9uIjoyfQ==",
+        "scheme": "exact",
+        "network": "eip155:84532",
+        "transaction_hash": "0x99eb0b01643c8ac8156aa29d249a9be5031f14e72f2a7afc9726d361e064d4f9",
+        "payer": "0xc95a824552e10D21CEfE259D292ff38234B380e5",
+        "pay_to": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+        "amount_atomic": "10000",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "settlement_finalized": true,
+        "partial_settlement": false,
+        "nonce": "0x8032072d59c07c472d7a0d4ad6d7ca0345cacb4b996e774e3e964c4aaecf21a5",
+        "valid_after": 1740672089,
+        "valid_before": 1740672154
+      },
+      "chain_state": {
+        "payer_has_code_at_settlement_block": true
+      },
+      "expected": {
+        "published_v1_0_3": {
+          "status": "undefined",
+          "unverifiable_reason": null
+        },
+        "proposed_108": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        },
+        "proposed_108_with_eip2098": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        }
+      }
+    },
+    {
+      "name": "permit2-eip2098-compact",
+      "description": "Permit2 payment from an EOA with the 64-byte EIP-2098 compact form of the same signature as permit2-eoa-match. Permit2 accepts it on chain.",
+      "http_payment": {
+        "x402_version": 2,
+        "x402_payment_signature": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXNzZXRUcmFuc2Zlck1ldGhvZCI6InBlcm1pdDIiLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjo2MCwibmV0d29yayI6ImVpcDE1NTo4NDUzMiIsInBheVRvIjoiMHgyMDk2OTNCYzZhZmMwQzUzMjhiQTM2RmFGMDNDNTE0RUYzMTIyODdDIiwic2NoZW1lIjoiZXhhY3QifSwicGF5bG9hZCI6eyJwZXJtaXQyQXV0aG9yaXphdGlvbiI6eyJkZWFkbGluZSI6IjE3NDA2NzIxNTQiLCJmcm9tIjoiMHhiNThFREJDNjA4RTE4QkE4ODNkNjQyZERmNzU2NDhhMTQ4QTE2ZTA5Iiwibm9uY2UiOiIxMjI5ODg1OTM4NzA3NjcyNjIzNTgzOTQxNTQ1NTM1NDQxNTc3ODk0NzMxOTUyNjU4MzEzNDc0NTU5ODA2NDc4NDY2MDEzOTYxNDYzNSIsInBlcm1pdHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsInRva2VuIjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIn0sInNwZW5kZXIiOiIweDQwMjA4NWMyNDhFZUEyN0Q5MkU4YjMwYjJDNThlZDA3ZjlFMjAwMDEiLCJ3aXRuZXNzIjp7InRvIjoiMHgyMDk2OTNCYzZhZmMwQzUzMjhiQTM2RmFGMDNDNTE0RUYzMTIyODdDIiwidmFsaWRBZnRlciI6IjE3NDA2NzIwODkifX0sInNpZ25hdHVyZSI6IjB4MDYyMzdmMmU1Nzk0MTI1ZThjYzYxMzM2MTczNGJmZWNhZjA1MDk4NjQwNjFhZjY0NjAwNzE4Mzk2NjRkZWY2NmM0MTJhMjZiNzZiYjE3M2ZkZDkxMmVhMTEyOWUyMmZlNzY2MjBlZjkyZjk0MTVjMTAwZmQ4NmI0NWIyOWYxODMifSwieDQwMlZlcnNpb24iOjJ9",
+        "scheme": "exact",
+        "network": "eip155:84532",
+        "transaction_hash": "0x25679d437f724af8817650a2c7fc40b0aeacad7eb855c76d45d79077d8c44db6",
+        "payer": "0xb58EDBC608E18BA883d642dDf75648a148A16e09",
+        "pay_to": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+        "amount_atomic": "10000",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "settlement_finalized": true,
+        "partial_settlement": false
+      },
+      "chain_state": {
+        "payer_has_code_at_settlement_block": null
+      },
+      "expected": {
+        "published_v1_0_3": {
+          "status": "undefined",
+          "unverifiable_reason": null
+        },
+        "proposed_108": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        },
+        "proposed_108_with_eip2098": {
+          "status": "verified",
+          "unverifiable_reason": null
+        }
+      }
+    },
+    {
+      "name": "eip3009-eip2098-compact",
+      "description": "The 64-byte compact form on EIP-3009, which USDC's transferWithAuthorization does not accept. Stays outside rule 7 under both wordings.",
+      "http_payment": {
+        "x402_version": 2,
+        "x402_payment_signature": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsibmFtZSI6IlVTREMiLCJ2ZXJzaW9uIjoiMiJ9LCJtYXhUaW1lb3V0U2Vjb25kcyI6NjAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHhiNThFREJDNjA4RTE4QkE4ODNkNjQyZERmNzU2NDhhMTQ4QTE2ZTA5Iiwibm9uY2UiOiIweDgwMzIwNzJkNTljMDdjNDcyZDdhMGQ0YWQ2ZDdjYTAzNDVjYWNiNGI5OTZlNzc0ZTNlOTY0YzRhYWVjZjIxYTUiLCJ0byI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInZhbGlkQWZ0ZXIiOiIxNzQwNjcyMDg5IiwidmFsaWRCZWZvcmUiOiIxNzQwNjcyMTU0IiwidmFsdWUiOiIxMDAwMCJ9LCJzaWduYXR1cmUiOiIweDc3NzRlNDk4Y2VmNTVhYzQ5NGVjMzljMzY2NTY4NzNlNTYxMzVlNWFjYTU3NzhkOTFmYTgwOTAwMDBjZWNkNzU2NjA1YTI2MDBkYTQ4ZDc3NzgzZjNmYTdiYTE4NmU3MDVjZDcyZjNkZmNjNTFhOTdlNDc0NDk5YTExNjc2M2VmIn0sIng0MDJWZXJzaW9uIjoyfQ==",
+        "scheme": "exact",
+        "network": "eip155:84532",
+        "transaction_hash": "0x59d14d4851d7e84785fcbb8cfb7035213c6fcd1df1b46f31c1c8e3278160d02e",
+        "payer": "0xb58EDBC608E18BA883d642dDf75648a148A16e09",
+        "pay_to": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+        "amount_atomic": "10000",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "settlement_finalized": true,
+        "partial_settlement": false,
+        "nonce": "0x8032072d59c07c472d7a0d4ad6d7ca0345cacb4b996e774e3e964c4aaecf21a5",
+        "valid_after": 1740672089,
+        "valid_before": 1740672154
+      },
+      "chain_state": {
+        "payer_has_code_at_settlement_block": null
+      },
+      "expected": {
+        "published_v1_0_3": {
+          "status": "undefined",
+          "unverifiable_reason": null
+        },
+        "proposed_108": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        },
+        "proposed_108_with_eip2098": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        }
+      }
+    },
+    {
+      "name": "erc7710-no-signature",
+      "description": "erc7710 transfer method: the payload carries a delegation reference and no signature. x402 verifies it only by simulation.",
+      "http_payment": {
+        "x402_version": 2,
+        "x402_payment_signature": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXNzZXRUcmFuc2Zlck1ldGhvZCI6ImVyYzc3MTAiLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjo2MCwibmV0d29yayI6ImVpcDE1NTo4NDUzMiIsInBheVRvIjoiMHgyMDk2OTNCYzZhZmMwQzUzMjhiQTM2RmFGMDNDNTE0RUYzMTIyODdDIiwic2NoZW1lIjoiZXhhY3QifSwicGF5bG9hZCI6eyJkZWxlZ2F0aW9uTWFuYWdlciI6IjB4MjkwM2Q0ZDdDNWYyNTQyRmUzZDg4Yjg2OTQwMGZDRmQ0RWEzMjc2OSIsImRlbGVnYXRvciI6IjB4Yzk1YTgyNDU1MmUxMEQyMUNFZkUyNTlEMjkyZmYzODIzNEIzODBlNSIsInBlcm1pc3Npb25Db250ZXh0IjoiMHhlZGMzYjcwNjIzYmNiM2YwYjg4MTJhYTczNjJmZGFkYmMwZTE0MTE1NTY1YjNjYWE5NDVhMjNhZmFkNmMwYmNkIn0sIng0MDJWZXJzaW9uIjoyfQ==",
+        "scheme": "exact",
+        "network": "eip155:84532",
+        "transaction_hash": "0xe75140a885b6778a7f299d86e8aed36613ce9ee31b9dd0bfeb25a8af947ae6d4",
+        "payer": "0xc95a824552e10D21CEfE259D292ff38234B380e5",
+        "pay_to": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+        "amount_atomic": "10000",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "settlement_finalized": true,
+        "partial_settlement": false
+      },
+      "chain_state": {
+        "payer_has_code_at_settlement_block": true
+      },
+      "expected": {
+        "published_v1_0_3": {
+          "status": "undefined",
+          "unverifiable_reason": null
+        },
+        "proposed_108": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        },
+        "proposed_108_with_eip2098": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        }
+      }
+    },
+    {
+      "name": "eip3009-65-byte-v-above-30",
+      "description": "A 65-byte signature with v = 31 or 32, from which plain EIP-712 recovery yields no address. It meets the #108 conditions (eip3009, 65 bytes), but none of the four outcomes covers a recovery that fails. It is not necessarily invalid: Safe accepts v above 30 from an owner as an eth_sign signature (safe-smart-account@247b8ce3, contracts/Safe.sol checkNSignatures), so a contract payer can produce it.",
+      "http_payment": {
+        "x402_version": 2,
+        "x402_payment_signature": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsibmFtZSI6IlVTREMiLCJ2ZXJzaW9uIjoiMiJ9LCJtYXhUaW1lb3V0U2Vjb25kcyI6NjAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHhiNThFREJDNjA4RTE4QkE4ODNkNjQyZERmNzU2NDhhMTQ4QTE2ZTA5Iiwibm9uY2UiOiIweDgwMzIwNzJkNTljMDdjNDcyZDdhMGQ0YWQ2ZDdjYTAzNDVjYWNiNGI5OTZlNzc0ZTNlOTY0YzRhYWVjZjIxYTUiLCJ0byI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInZhbGlkQWZ0ZXIiOiIxNzQwNjcyMDg5IiwidmFsaWRCZWZvcmUiOiIxNzQwNjcyMTU0IiwidmFsdWUiOiIxMDAwMCJ9LCJzaWduYXR1cmUiOiIweDc3NzRlNDk4Y2VmNTVhYzQ5NGVjMzljMzY2NTY4NzNlNTYxMzVlNWFjYTU3NzhkOTFmYTgwOTAwMDBjZWNkNzU2NjA1YTI2MDBkYTQ4ZDc3NzgzZjNmYTdiYTE4NmU3MDVjZDcyZjNkZmNjNTFhOTdlNDc0NDk5YTExNjc2M2VmMWYifSwieDQwMlZlcnNpb24iOjJ9",
+        "scheme": "exact",
+        "network": "eip155:84532",
+        "transaction_hash": "0x19b597a64b964ad49d55fa6f9c1a35b0ca5ca6d199979dd7fe5bc5a9f7fd9150",
+        "payer": "0xb58EDBC608E18BA883d642dDf75648a148A16e09",
+        "pay_to": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+        "amount_atomic": "10000",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "settlement_finalized": true,
+        "partial_settlement": false,
+        "nonce": "0x8032072d59c07c472d7a0d4ad6d7ca0345cacb4b996e774e3e964c4aaecf21a5",
+        "valid_after": 1740672089,
+        "valid_before": 1740672154
+      },
+      "chain_state": {
+        "payer_has_code_at_settlement_block": false
+      },
+      "expected": {
+        "published_v1_0_3": {
+          "status": "undefined",
+          "unverifiable_reason": null
+        },
+        "proposed_108": {
+          "status": "undefined",
+          "unverifiable_reason": null
+        },
+        "proposed_108_with_eip2098": {
+          "status": "undefined",
+          "unverifiable_reason": null
+        }
+      }
+    },
+    {
+      "name": "upto-scheme",
+      "description": "Same EIP-3009 payload under scheme upto, outside rule 7 in both wordings.",
+      "http_payment": {
+        "x402_version": 2,
+        "x402_payment_signature": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsibmFtZSI6IlVTREMiLCJ2ZXJzaW9uIjoiMiJ9LCJtYXhUaW1lb3V0U2Vjb25kcyI6NjAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInNjaGVtZSI6InVwdG8ifSwicGF5bG9hZCI6eyJhdXRob3JpemF0aW9uIjp7ImZyb20iOiIweGI1OEVEQkM2MDhFMThCQTg4M2Q2NDJkRGY3NTY0OGExNDhBMTZlMDkiLCJub25jZSI6IjB4ODAzMjA3MmQ1OWMwN2M0NzJkN2EwZDRhZDZkN2NhMDM0NWNhY2I0Yjk5NmU3NzRlM2U5NjRjNGFhZWNmMjFhNSIsInRvIjoiMHgyMDk2OTNCYzZhZmMwQzUzMjhiQTM2RmFGMDNDNTE0RUYzMTIyODdDIiwidmFsaWRBZnRlciI6IjE3NDA2NzIwODkiLCJ2YWxpZEJlZm9yZSI6IjE3NDA2NzIxNTQiLCJ2YWx1ZSI6IjEwMDAwIn0sInNpZ25hdHVyZSI6IjB4Nzc3NGU0OThjZWY1NWFjNDk0ZWMzOWMzNjY1Njg3M2U1NjEzNWU1YWNhNTc3OGQ5MWZhODA5MDAwMGNlY2Q3NTY2MDVhMjYwMGRhNDhkNzc3ODNmM2ZhN2JhMTg2ZTcwNWNkNzJmM2RmY2M1MWE5N2U0NzQ0OTlhMTE2NzYzZWYxYiJ9LCJ4NDAyVmVyc2lvbiI6Mn0=",
+        "scheme": "upto",
+        "network": "eip155:84532",
+        "transaction_hash": "0xd29baa32a6c4fef30f7bc90a86d4c42da5d7ff04743a01c5f76665614a9626a2",
+        "payer": "0xb58EDBC608E18BA883d642dDf75648a148A16e09",
+        "pay_to": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+        "amount_atomic": "10000",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "settlement_finalized": true,
+        "partial_settlement": false,
+        "nonce": "0x8032072d59c07c472d7a0d4ad6d7ca0345cacb4b996e774e3e964c4aaecf21a5",
+        "valid_after": 1740672089,
+        "valid_before": 1740672154
+      },
+      "chain_state": {
+        "payer_has_code_at_settlement_block": null
+      },
+      "expected": {
+        "published_v1_0_3": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        },
+        "proposed_108": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        },
+        "proposed_108_with_eip2098": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        }
+      }
+    },
+    {
+      "name": "non-evm-network",
+      "description": "A Solana network identifier, outside rule 7 in both wordings.",
+      "http_payment": {
+        "x402_version": 2,
+        "x402_payment_signature": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsibmFtZSI6IlVTREMiLCJ2ZXJzaW9uIjoiMiJ9LCJtYXhUaW1lb3V0U2Vjb25kcyI6NjAsIm5ldHdvcmsiOiJzb2xhbmE6RXRXVFJBQlphWXE2aU1mZVlLb3VSdTE2NlZVMnhxYTEiLCJwYXlUbyI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHhiNThFREJDNjA4RTE4QkE4ODNkNjQyZERmNzU2NDhhMTQ4QTE2ZTA5Iiwibm9uY2UiOiIweDgwMzIwNzJkNTljMDdjNDcyZDdhMGQ0YWQ2ZDdjYTAzNDVjYWNiNGI5OTZlNzc0ZTNlOTY0YzRhYWVjZjIxYTUiLCJ0byI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInZhbGlkQWZ0ZXIiOiIxNzQwNjcyMDg5IiwidmFsaWRCZWZvcmUiOiIxNzQwNjcyMTU0IiwidmFsdWUiOiIxMDAwMCJ9LCJzaWduYXR1cmUiOiIweDc3NzRlNDk4Y2VmNTVhYzQ5NGVjMzljMzY2NTY4NzNlNTYxMzVlNWFjYTU3NzhkOTFmYTgwOTAwMDBjZWNkNzU2NjA1YTI2MDBkYTQ4ZDc3NzgzZjNmYTdiYTE4NmU3MDVjZDcyZjNkZmNjNTFhOTdlNDc0NDk5YTExNjc2M2VmMWIifSwieDQwMlZlcnNpb24iOjJ9",
+        "scheme": "exact",
+        "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+        "transaction_hash": null,
+        "payer": "0xb58EDBC608E18BA883d642dDf75648a148A16e09",
+        "pay_to": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+        "amount_atomic": "10000",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "settlement_finalized": false,
+        "partial_settlement": false,
+        "nonce": "0x8032072d59c07c472d7a0d4ad6d7ca0345cacb4b996e774e3e964c4aaecf21a5",
+        "valid_after": 1740672089,
+        "valid_before": 1740672154
+      },
+      "chain_state": {
+        "payer_has_code_at_settlement_block": null
+      },
+      "expected": {
+        "published_v1_0_3": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        },
+        "proposed_108": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        },
+        "proposed_108_with_eip2098": {
+          "status": "unverifiable",
+          "unverifiable_reason": "no_rule"
+        }
+      }
+    },
+    {
+      "name": "projection-amount-mismatch",
+      "description": "The payer really signed, but for value 1, while the wrapper's amount_atomic says 10000. Rule 7 checks who signed, not what, so both wordings report verified. projection_mismatches lists amount_atomic.",
+      "http_payment": {
+        "x402_version": 2,
+        "x402_payment_signature": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsibmFtZSI6IlVTREMiLCJ2ZXJzaW9uIjoiMiJ9LCJtYXhUaW1lb3V0U2Vjb25kcyI6NjAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInNjaGVtZSI6ImV4YWN0In0sInBheWxvYWQiOnsiYXV0aG9yaXphdGlvbiI6eyJmcm9tIjoiMHhiNThFREJDNjA4RTE4QkE4ODNkNjQyZERmNzU2NDhhMTQ4QTE2ZTA5Iiwibm9uY2UiOiIweDgwMzIwNzJkNTljMDdjNDcyZDdhMGQ0YWQ2ZDdjYTAzNDVjYWNiNGI5OTZlNzc0ZTNlOTY0YzRhYWVjZjIxYTUiLCJ0byI6IjB4MjA5NjkzQmM2YWZjMEM1MzI4YkEzNkZhRjAzQzUxNEVGMzEyMjg3QyIsInZhbGlkQWZ0ZXIiOiIxNzQwNjcyMDg5IiwidmFsaWRCZWZvcmUiOiIxNzQwNjcyMTU0IiwidmFsdWUiOiIxIn0sInNpZ25hdHVyZSI6IjB4ZmEyODc1Mjc1ZGI0YzM2YWM0MWJkZGMzNDIyYmQ4OWM5MmU2MGFhMzg5MjRmOWQ3MWE0ZTc0ZWU5YzM3MzUyYTU5MzFjN2Y0ZjJhNjhlODkzYzJlODQ5NDJhYzUwNDRiMDRiZmUxODY2NzljNmEwOWI2Zjk1OGRhMjQxNWY2YTExYiJ9LCJ4NDAyVmVyc2lvbiI6Mn0=",
+        "scheme": "exact",
+        "network": "eip155:84532",
+        "transaction_hash": "0xf130c0520084da8ec7461da86e9b9993db2a5bc2bd1a8694da09073ea5a987b5",
+        "payer": "0xb58EDBC608E18BA883d642dDf75648a148A16e09",
+        "pay_to": "0x209693Bc6afc0C5328bA36FaF03C514EF312287C",
+        "amount_atomic": "10000",
+        "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+        "settlement_finalized": true,
+        "partial_settlement": false,
+        "nonce": "0x8032072d59c07c472d7a0d4ad6d7ca0345cacb4b996e774e3e964c4aaecf21a5",
+        "valid_after": 1740672089,
+        "valid_before": 1740672154
+      },
+      "chain_state": {
+        "payer_has_code_at_settlement_block": null
+      },
+      "expected": {
+        "published_v1_0_3": {
+          "status": "verified",
+          "unverifiable_reason": null
+        },
+        "proposed_108": {
+          "status": "verified",
+          "unverifiable_reason": null
+        },
+        "proposed_108_with_eip2098": {
+          "status": "verified",
+          "unverifiable_reason": null
+        }
+      }
+    }
+  ]
+}

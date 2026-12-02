@@ -84,6 +84,9 @@ aep-verify demo --out aep-demo
 
 # prototype vectors for upstream #104 (tail coverage) and #102 (bound type)
 aep-verify proposals --out aep-demo/proposals
+
+# candidate vector (g) cases for upstream #108 (x402 rule 7, published vs reworded)
+aep-verify rule7-vectors
 ```
 
 Exit status 0 means every check passed (or the bundle is exportable), 1 means a
@@ -192,12 +195,12 @@ and is itself a test (`tests/test_demo.py`).
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest -q      # 333 tests
+.venv/bin/python -m pytest -q      # 363 tests
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 .venv/bin/python -m mypy           # strict
 ```
 
-333 tests: the v1.0.3 and rc.2 vectors, the v1.0.3 §5 layer rule, §2.7 presence check and upstream #103 chains (16, `tests/test_v103.py`), the upstream #79 chains for `ai_referral_standard_checkout` (21, `tests/test_issue_79.py`), the canonicalizer edge cases (control characters,
+363 tests: the v1.0.3 and rc.2 vectors, the upstream #108 rule 7 prototype and its 16 candidate vector (g) cases (30, `tests/test_x402_rule7.py`), the v1.0.3 §5 layer rule, §2.7 presence check and upstream #103 chains (16, `tests/test_v103.py`), the upstream #79 chains for `ai_referral_standard_checkout` (21, `tests/test_issue_79.py`), the canonicalizer edge cases (control characters,
 non-BMP key order, NFC collisions, floats, 2**53, lone surrogates, duplicate
 names, nesting depth), a cross-check against stock RFC 8785, the DisputeBundle
 gate, wrapper cross-checks, anchored seal and head log (39), 30 tamper cases on
