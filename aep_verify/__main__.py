@@ -291,7 +291,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser(
         "upstream-vectors",
-        help="vectors requested upstream for #98 (layer presence) and #101 (ingestion gate)",
+        help="vectors for upstream #98 (layer presence), #101 (ingestion gate), #103 and #79",
     )
     p.add_argument(
         "--out", default="vectors/proposals", help="output directory (default: vectors/proposals)"

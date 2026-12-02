@@ -9,6 +9,11 @@
   closed list of exempt field paths. Seven §3.6 Authorization payloads, each with an expected
   `accept` or `reject`, in the `h-canonicalization.json` layout.
 
+* #79, the layers of `ai_referral_standard_checkout`: v1.0.3 lists no layers for this type and
+  keeps a count minimum for it. Seven chains at spec_version aep-1.0.3, built from v1.0.3 vector
+  (b), each with the published result and the result under a proposed layer list (referral,
+  intent, policy, cart, authorization, fulfillment, plus delegation when present).
+
 Neither rule is in rc.2: under rc.2 as written, the two layer chains get the opposite
 `chain_complete` (Appendix B compares counts), and the ingestion cases that put Luhn-passing
 digits in an exempt field are rejects. `run()` reports both readings side by side.
@@ -40,8 +45,12 @@ VERIFIED_AT = "2026-11-20T12:00:00Z"
 # --------------------------------------------------------------------------------------------
 
 # Proposed layer sets (#98 layer rule, #103 discovery line, #96 delegation by presence). Only the
-# types the thread has settled; ai_referral_standard_checkout waits on #79.
+# types the thread has settled, plus the list proposed for ai_referral_standard_checkout on #79
+# (v1.0.3 lists none for it; `chain.required_layers` keeps returning None, as published).
 PROPOSED_REQUIRED_LAYERS: dict[str, frozenset[str]] = {
+    "ai_referral_standard_checkout": frozenset(
+        {"referral", "intent", "policy", "cart", "authorization", "fulfillment"}
+    ),
     "direct_web": frozenset({"intent", "policy", "cart", "authorization", "fulfillment"}),
     "ai_referral_agent_session": frozenset(
         {"referral", "intent", "policy", "cart", "authorization", "fulfillment"}
@@ -52,7 +61,7 @@ PROPOSED_REQUIRED_LAYERS: dict[str, frozenset[str]] = {
 def required_layers(transaction_type: str, delegation_present: bool) -> frozenset[str]:
     """The proposed `requiredLayers`: discovery never counts; delegation counts when present."""
     if transaction_type not in PROPOSED_REQUIRED_LAYERS:
-        raise ValueError(f"no settled layer set for {transaction_type!r} (see upstream #79)")
+        raise ValueError(f"no proposed layer set for {transaction_type!r}")
     layers = PROPOSED_REQUIRED_LAYERS[transaction_type]
     if delegation_present and transaction_type != "direct_web":
         layers = layers | {"delegation"}
@@ -490,12 +499,182 @@ def issue_103_vectors() -> dict[str, dict[str, Any]]:
     return out
 
 
+# --------------------------------------------------------------------------------------------
+# #79: the layers of ai_referral_standard_checkout (proposal, not in v1.0.3)
+# --------------------------------------------------------------------------------------------
+
+ISSUE_79_TYPE = "ai_referral_standard_checkout"
+ISSUE_79_LAYERS: tuple[str, ...] = (
+    "referral",
+    "intent",
+    "policy",
+    "cart",
+    "authorization",
+    "fulfillment",
+)
+
+
+@dataclass(frozen=True)
+class Issue79Case:
+    name: str
+    order: tuple[str, ...]
+    published_complete: bool  # v1.0.3 §5 count minimum for this type
+    proposed_missing: tuple[str, ...]  # layers absent under the proposed list
+    description: str
+
+
+ISSUE_79_CASES: tuple[Issue79Case, ...] = (
+    Issue79Case(
+        "79-checkout-six-no-discovery",
+        ("referral", "intent", "policy", "cart", "authorization", "fulfillment"),
+        True,
+        (),
+        "Referral, intent, policy, cart, authorization, fulfillment. v1.0.3 vector (b) minus its "
+        "discovery artifact. Complete under the published count minimum (6 against 6) and under "
+        "the proposed list. With discovery absent, the published minimum can only be met by "
+        "these six layers or by a repeat.",
+    ),
+    Issue79Case(
+        "79-checkout-seven-with-discovery",
+        ("discovery", "referral", "intent", "policy", "cart", "authorization", "fulfillment"),
+        True,
+        (),
+        "v1.0.3 vector (b) as published, read as ai_referral_standard_checkout (the type is not "
+        "a hashed field, so the same bytes verify under either label). Complete under both "
+        "rules.",
+    ),
+    Issue79Case(
+        "79-checkout-no-fulfillment",
+        ("discovery", "referral", "intent", "policy", "cart", "authorization"),
+        True,
+        ("fulfillment",),
+        "Discovery present, no fulfillment. Six artifacts meet the published minimum, so "
+        "chain_complete is true although nothing was delivered. The same artifacts labelled "
+        "ai_referral_agent_session are incomplete (fulfillment missing), so relabelling the "
+        "chain as this type turns an incomplete chain into a complete one (#102).",
+    ),
+    Issue79Case(
+        "79-checkout-no-cart-repeat-fulfillment",
+        (
+            "referral",
+            "intent",
+            "policy",
+            "authorization",
+            "fulfillment:in_transit",
+            "fulfillment",
+        ),
+        True,
+        ("cart",),
+        "No cart, fulfillment repeated (in_transit, then delivered). Six artifacts meet the "
+        "published minimum, so chain_complete is true with the cart layer absent. This is the "
+        "#98 missing-cart case, which the layer rule closed for the other three types.",
+    ),
+    Issue79Case(
+        "79-checkout-no-referral",
+        ("discovery", "intent", "policy", "cart", "authorization", "fulfillment"),
+        True,
+        ("referral",),
+        "No referral, discovery present. Six artifacts meet the published minimum, so an "
+        "AI-referral type is complete with no referral artifact. Discovery, which §3.1 says is "
+        "never an expected layer, fills the count.",
+    ),
+    Issue79Case(
+        "79-checkout-no-intent",
+        ("discovery", "referral", "policy", "cart", "authorization", "fulfillment"),
+        True,
+        ("intent",),
+        "No intent, discovery present. Complete under the published minimum and incomplete "
+        "under the proposed list. This is the one vector whose proposed result depends on the "
+        "open question in #79: if the editors rule that a storefront checkout omits intent "
+        "(reading 3), its proposed result is true.",
+    ),
+    Issue79Case(
+        "79-checkout-five-no-intent-no-discovery",
+        ("referral", "policy", "cart", "authorization", "fulfillment"),
+        False,
+        ("intent",),
+        "No intent and no discovery. Five artifacts are below the published minimum (5 against "
+        "6), so chain_complete is already false in v1.0.3. Compared with 79-checkout-no-intent, "
+        "the only difference is the discovery artifact: under the published rule, an optional "
+        "layer decides the result.",
+    ),
+)
+
+
+def _issue_79_steps() -> dict[str, dict[str, Any]]:
+    """v1.0.3 vector (b)'s hash inputs by layer, plus an in_transit fulfillment event that
+    shares the published fulfillment_id (§3.7: each status change is its own artifact)."""
+    b = json.loads((V103_DIR / "b-chain.json").read_text())
+    steps: dict[str, dict[str, Any]] = {
+        a["artifact_type"]: copy.deepcopy(a["hash_input"]) for a in b["artifacts"]
+    }
+    in_transit = copy.deepcopy(steps["fulfillment"])
+    in_transit["payload"].update(
+        status="in_transit",
+        delivered_at=None,
+        captured_at="2026-07-01T12:31:00Z",
+        idempotency_key="vec-fulfillment-in-transit-001",
+    )
+    steps["fulfillment:in_transit"] = in_transit
+    return steps
+
+
+def issue_79_vectors() -> dict[str, dict[str, Any]]:
+    """Seven ai_referral_standard_checkout chains at spec_version aep-1.0.3 for upstream #79.
+
+    `expected_verification` is the v1.0.3 result as published (§5 count minimum for this type).
+    `proposed_verification` is the result if Appendix B `requiredLayers` returned
+    ISSUE_79_LAYERS (plus delegation when the chain contains one) for this type. No chain here
+    contains a delegation artifact: this package does not fabricate third-party protocol
+    envelopes (see produce.py), so the delegation branch is covered at the function level only.
+    """
+    b = json.loads((V103_DIR / "b-chain.json").read_text())
+    private, public = _test_key()
+    if public != b["ed25519_public_key_base64"]:
+        raise RuntimeError("v1.0.3 vector (b) is not signed by the keys.json test key")
+    steps = _issue_79_steps()
+    out: dict[str, dict[str, Any]] = {}
+    for case in ISSUE_79_CASES:
+        records = _sign_chain([steps[s] for s in case.order], private)
+        auth = next(r for r in records if r["artifact_type"] == "authorization")
+        vector: dict[str, Any] = {
+            "description": case.description,
+            "spec_version": "aep-1.0.3",
+            "proposal": "upstream #79: requiredLayers('ai_referral_standard_checkout', "
+            "delegationPresent) = referral, intent, [delegation], policy, cart, authorization, "
+            "fulfillment (not in v1.0.3, which lists no layers for this type)",
+            "transaction_type": ISSUE_79_TYPE,
+            "ed25519_public_key_base64": public,
+            "sealed_bundle_hash": auth["current_hash"],
+            "artifacts": records,
+            "expected_verification": {
+                "valid": True,
+                "hash_chain_intact": True,
+                "signatures_valid": True,
+                "chain_complete": case.published_complete,
+                "artifacts_verified": len(records),
+            },
+            "proposed_verification": {
+                "required_layers": list(ISSUE_79_LAYERS),
+                "chain_complete": not case.proposed_missing,
+                "missing_layers": list(case.proposed_missing),
+            },
+        }
+        if case.name == "79-checkout-no-fulfillment":
+            vector["relabel_check"] = {
+                "transaction_type": "ai_referral_agent_session",
+                "chain_complete": False,
+            }
+        out[case.name] = vector
+    return out
+
+
 def run(out_dir: Path) -> dict[str, Any]:
     """Write the three vector files, re-verify each from disk, and return the results."""
     from .keys import public_key_from_base64
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    results: dict[str, Any] = {"layer": [], "ingestion": [], "issue_103": []}
+    results: dict[str, Any] = {"layer": [], "ingestion": [], "issue_103": [], "issue_79": []}
 
     for name, vector in layer_vectors().items():
         path = out_dir / f"{name}.json"
@@ -583,6 +762,63 @@ def run(out_dir: Path) -> dict[str, Any]:
             }
         )
 
+    for name, vector in issue_79_vectors().items():
+        path = out_dir / f"{name}.json"
+        path.write_text(json.dumps(vector, indent=2, ensure_ascii=False) + "\n")
+        loaded = json.loads(path.read_text())
+        key = public_key_from_base64(loaded["ed25519_public_key_base64"])
+        published = verify_chain(
+            loaded["artifacts"],
+            key,
+            transaction_type=loaded["transaction_type"],
+            sealed_bundle_hash=loaded["sealed_bundle_hash"],
+            verified_at=VERIFIED_AT,
+        )
+        observed = {key_: published.to_dict()[key_] for key_ in loaded["expected_verification"]}
+        complete, missing = chain_complete_by_layers(
+            loaded["artifacts"], loaded["ed25519_public_key_base64"], loaded["transaction_type"]
+        )
+        order = {layer: i for i, layer in enumerate(ISSUE_79_LAYERS)}
+        proposed = {
+            "required_layers": list(ISSUE_79_LAYERS),
+            "chain_complete": complete,
+            "missing_layers": sorted(missing, key=lambda layer: order[layer]),
+        }
+        relabel_match = True
+        relabel: dict[str, Any] | None = None
+        if "relabel_check" in loaded:
+            relabelled = verify_chain(
+                loaded["artifacts"],
+                key,
+                transaction_type=loaded["relabel_check"]["transaction_type"],
+                sealed_bundle_hash=loaded["sealed_bundle_hash"],
+                verified_at=VERIFIED_AT,
+            )
+            relabel = {
+                "transaction_type": loaded["relabel_check"]["transaction_type"],
+                "chain_complete": relabelled.chain_complete,
+            }
+            relabel_match = relabel == loaded["relabel_check"] and relabelled.valid
+        results["issue_79"].append(
+            {
+                "vector": name,
+                "artifacts": [a["artifact_type"] for a in loaded["artifacts"]],
+                "spec_version": published.spec_version,
+                "expected": loaded["expected_verification"],
+                "published_rule": observed,
+                "proposed_expected": loaded["proposed_verification"],
+                "proposed_rule": proposed,
+                "relabel": relabel,
+                "seal_valid": published.seal_valid,
+                "errors": published.errors,
+                "warnings": published.warnings,
+                "match": observed == loaded["expected_verification"]
+                and proposed == loaded["proposed_verification"]
+                and published.seal_valid is True
+                and relabel_match,
+            }
+        )
+
     (out_dir / "results.json").write_text(json.dumps(results, indent=2) + "\n")
     return results
 
@@ -617,6 +853,17 @@ def format_report(results: dict[str, Any]) -> str:
             f"| {r['vector']} | {o['artifacts_verified']} | {o['valid']} | "
             f"{o['hash_chain_intact']} | {o['signatures_valid']} | {r['seal_valid']} | "
             f"{o['chain_complete']} | {r['rc2_count_complete']} | "
+            f"{'PASS' if r['match'] else 'FAIL'} |"
+        )
+    lines += ["", "#79 ai_referral_standard_checkout: v1.0.3 count minimum vs proposed layers", ""]
+    lines.append("| vector | artifacts | valid | seal | v1.0.3 | proposed | missing | match |")
+    lines.append("|---|---|---|---|---|---|---|---|")
+    for r in results.get("issue_79", []):
+        o = r["published_rule"]
+        lines.append(
+            f"| {r['vector']} | {o['artifacts_verified']} | {o['valid']} | {r['seal_valid']} | "
+            f"{o['chain_complete']} | {r['proposed_rule']['chain_complete']} | "
+            f"{', '.join(r['proposed_rule']['missing_layers']) or '-'} | "
             f"{'PASS' if r['match'] else 'FAIL'} |"
         )
     return "\n".join(lines)

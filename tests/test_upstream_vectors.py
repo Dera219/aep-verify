@@ -79,7 +79,7 @@ def test_required_layers() -> None:
     assert "delegation" in required_layers("ai_referral_agent_session", True)
     assert "delegation" not in required_layers("direct_web", True)
     with pytest.raises(ValueError):
-        required_layers("ai_referral_standard_checkout", False)  # waits on upstream #79
+        required_layers("agent_session_only", False)  # no vector here proposes a list for it
 
 
 def test_case_digits_have_the_lengths_and_luhn_status_claimed() -> None:

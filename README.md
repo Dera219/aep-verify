@@ -192,12 +192,12 @@ and is itself a test (`tests/test_demo.py`).
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest -q      # 312 tests
+.venv/bin/python -m pytest -q      # 333 tests
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 .venv/bin/python -m mypy           # strict
 ```
 
-312 tests: the v1.0.3 and rc.2 vectors, the v1.0.3 §5 layer rule, §2.7 presence check and upstream #103 chains (16, `tests/test_v103.py`), the canonicalizer edge cases (control characters,
+333 tests: the v1.0.3 and rc.2 vectors, the v1.0.3 §5 layer rule, §2.7 presence check and upstream #103 chains (16, `tests/test_v103.py`), the upstream #79 chains for `ai_referral_standard_checkout` (21, `tests/test_issue_79.py`), the canonicalizer edge cases (control characters,
 non-BMP key order, NFC collisions, floats, 2**53, lone surrogates, duplicate
 names, nesting depth), a cross-check against stock RFC 8785, the DisputeBundle
 gate, wrapper cross-checks, anchored seal and head log (39), 30 tamper cases on

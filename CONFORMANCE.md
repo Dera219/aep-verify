@@ -34,6 +34,17 @@ discovery (v1.0.3 vector (b) minus discovery, re-signed with the test key) and t
 seven-artifact chain with discovery (vector (b) as published) are both `valid`, sealed and
 `chain_complete: true`. Under the rc.2 count rule the six-artifact chain was incomplete (6 against 7).
 
+Upstream #79 proposal (`aep-verify upstream-vectors`, files `vectors/proposals/79-*.json`): v1.0.3
+lists no layers for `ai_referral_standard_checkout` and keeps a count minimum for it (6 passing
+artifacts, 7 with delegation). Seven chains built from v1.0.3 vector (b) and re-signed with the
+test key, each `valid` and sealed, carry the published result in `expected_verification` and the
+result under a proposed list (referral, intent, policy, cart, authorization, fulfillment) in
+`proposed_verification`. Four six-artifact chains that lack fulfillment, cart, referral or intent
+are `chain_complete: true` as published and `false` under the proposed list. The proposed list is
+not part of v1.0.3, and `aep_verify.chain.required_layers` still returns `None` for the type. No
+vector contains a delegation artifact, so the `delegationPresent` branch is tested on artifact
+types only.
+
 Known follow-up before this reaches `main`: the `aep-verify demo` report text still narrates the
 rc.2 count rule (its "truncation raises chain_complete" and "relabel makes the count fit"
 findings); under the v1.0.3 layer rule those two observations no longer hold, while the

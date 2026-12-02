@@ -197,5 +197,415 @@
       "rc2_count_complete": true,
       "match": true
     }
+  ],
+  "issue_79": [
+    {
+      "vector": "79-checkout-six-no-discovery",
+      "artifacts": [
+        "referral",
+        "intent",
+        "policy",
+        "cart",
+        "authorization",
+        "fulfillment"
+      ],
+      "spec_version": "aep-1.0.3",
+      "expected": {
+        "valid": true,
+        "hash_chain_intact": true,
+        "signatures_valid": true,
+        "chain_complete": true,
+        "artifacts_verified": 6
+      },
+      "published_rule": {
+        "valid": true,
+        "hash_chain_intact": true,
+        "signatures_valid": true,
+        "chain_complete": true,
+        "artifacts_verified": 6
+      },
+      "proposed_expected": {
+        "required_layers": [
+          "referral",
+          "intent",
+          "policy",
+          "cart",
+          "authorization",
+          "fulfillment"
+        ],
+        "chain_complete": true,
+        "missing_layers": []
+      },
+      "proposed_rule": {
+        "required_layers": [
+          "referral",
+          "intent",
+          "policy",
+          "cart",
+          "authorization",
+          "fulfillment"
+        ],
+        "chain_complete": true,
+        "missing_layers": []
+      },
+      "relabel": null,
+      "seal_valid": true,
+      "errors": [],
+      "warnings": [],
+      "match": true
+    },
+    {
+      "vector": "79-checkout-seven-with-discovery",
+      "artifacts": [
+        "discovery",
+        "referral",
+        "intent",
+        "policy",
+        "cart",
+        "authorization",
+        "fulfillment"
+      ],
+      "spec_version": "aep-1.0.3",
+      "expected": {
+        "valid": true,
+        "hash_chain_intact": true,
+        "signatures_valid": true,
+        "chain_complete": true,
+        "artifacts_verified": 7
+      },
+      "published_rule": {
+        "valid": true,
+        "hash_chain_intact": true,
+        "signatures_valid": true,
+        "chain_complete": true,
+        "artifacts_verified": 7
+      },
+      "proposed_expected": {
+        "required_layers": [
+          "referral",
+          "intent",
+          "policy",
+          "cart",
+          "authorization",
+          "fulfillment"
+        ],
+        "chain_complete": true,
+        "missing_layers": []
+      },
+      "proposed_rule": {
+        "required_layers": [
+          "referral",
+          "intent",
+          "policy",
+          "cart",
+          "authorization",
+          "fulfillment"
+        ],
+        "chain_complete": true,
+        "missing_layers": []
+      },
+      "relabel": null,
+      "seal_valid": true,
+      "errors": [],
+      "warnings": [],
+      "match": true
+    },
+    {
+      "vector": "79-checkout-no-fulfillment",
+      "artifacts": [
+        "discovery",
+        "referral",
+        "intent",
+        "policy",
+        "cart",
+        "authorization"
+      ],
+      "spec_version": "aep-1.0.3",
+      "expected": {
+        "valid": true,
+        "hash_chain_intact": true,
+        "signatures_valid": true,
+        "chain_complete": true,
+        "artifacts_verified": 6
+      },
+      "published_rule": {
+        "valid": true,
+        "hash_chain_intact": true,
+        "signatures_valid": true,
+        "chain_complete": true,
+        "artifacts_verified": 6
+      },
+      "proposed_expected": {
+        "required_layers": [
+          "referral",
+          "intent",
+          "policy",
+          "cart",
+          "authorization",
+          "fulfillment"
+        ],
+        "chain_complete": false,
+        "missing_layers": [
+          "fulfillment"
+        ]
+      },
+      "proposed_rule": {
+        "required_layers": [
+          "referral",
+          "intent",
+          "policy",
+          "cart",
+          "authorization",
+          "fulfillment"
+        ],
+        "chain_complete": false,
+        "missing_layers": [
+          "fulfillment"
+        ]
+      },
+      "relabel": {
+        "transaction_type": "ai_referral_agent_session",
+        "chain_complete": false
+      },
+      "seal_valid": true,
+      "errors": [],
+      "warnings": [],
+      "match": true
+    },
+    {
+      "vector": "79-checkout-no-cart-repeat-fulfillment",
+      "artifacts": [
+        "referral",
+        "intent",
+        "policy",
+        "authorization",
+        "fulfillment",
+        "fulfillment"
+      ],
+      "spec_version": "aep-1.0.3",
+      "expected": {
+        "valid": true,
+        "hash_chain_intact": true,
+        "signatures_valid": true,
+        "chain_complete": true,
+        "artifacts_verified": 6
+      },
+      "published_rule": {
+        "valid": true,
+        "hash_chain_intact": true,
+        "signatures_valid": true,
+        "chain_complete": true,
+        "artifacts_verified": 6
+      },
+      "proposed_expected": {
+        "required_layers": [
+          "referral",
+          "intent",
+          "policy",
+          "cart",
+          "authorization",
+          "fulfillment"
+        ],
+        "chain_complete": false,
+        "missing_layers": [
+          "cart"
+        ]
+      },
+      "proposed_rule": {
+        "required_layers": [
+          "referral",
+          "intent",
+          "policy",
+          "cart",
+          "authorization",
+          "fulfillment"
+        ],
+        "chain_complete": false,
+        "missing_layers": [
+          "cart"
+        ]
+      },
+      "relabel": null,
+      "seal_valid": true,
+      "errors": [],
+      "warnings": [],
+      "match": true
+    },
+    {
+      "vector": "79-checkout-no-referral",
+      "artifacts": [
+        "discovery",
+        "intent",
+        "policy",
+        "cart",
+        "authorization",
+        "fulfillment"
+      ],
+      "spec_version": "aep-1.0.3",
+      "expected": {
+        "valid": true,
+        "hash_chain_intact": true,
+        "signatures_valid": true,
+        "chain_complete": true,
+        "artifacts_verified": 6
+      },
+      "published_rule": {
+        "valid": true,
+        "hash_chain_intact": true,
+        "signatures_valid": true,
+        "chain_complete": true,
+        "artifacts_verified": 6
+      },
+      "proposed_expected": {
+        "required_layers": [
+          "referral",
+          "intent",
+          "policy",
+          "cart",
+          "authorization",
+          "fulfillment"
+        ],
+        "chain_complete": false,
+        "missing_layers": [
+          "referral"
+        ]
+      },
+      "proposed_rule": {
+        "required_layers": [
+          "referral",
+          "intent",
+          "policy",
+          "cart",
+          "authorization",
+          "fulfillment"
+        ],
+        "chain_complete": false,
+        "missing_layers": [
+          "referral"
+        ]
+      },
+      "relabel": null,
+      "seal_valid": true,
+      "errors": [],
+      "warnings": [],
+      "match": true
+    },
+    {
+      "vector": "79-checkout-no-intent",
+      "artifacts": [
+        "discovery",
+        "referral",
+        "policy",
+        "cart",
+        "authorization",
+        "fulfillment"
+      ],
+      "spec_version": "aep-1.0.3",
+      "expected": {
+        "valid": true,
+        "hash_chain_intact": true,
+        "signatures_valid": true,
+        "chain_complete": true,
+        "artifacts_verified": 6
+      },
+      "published_rule": {
+        "valid": true,
+        "hash_chain_intact": true,
+        "signatures_valid": true,
+        "chain_complete": true,
+        "artifacts_verified": 6
+      },
+      "proposed_expected": {
+        "required_layers": [
+          "referral",
+          "intent",
+          "policy",
+          "cart",
+          "authorization",
+          "fulfillment"
+        ],
+        "chain_complete": false,
+        "missing_layers": [
+          "intent"
+        ]
+      },
+      "proposed_rule": {
+        "required_layers": [
+          "referral",
+          "intent",
+          "policy",
+          "cart",
+          "authorization",
+          "fulfillment"
+        ],
+        "chain_complete": false,
+        "missing_layers": [
+          "intent"
+        ]
+      },
+      "relabel": null,
+      "seal_valid": true,
+      "errors": [],
+      "warnings": [],
+      "match": true
+    },
+    {
+      "vector": "79-checkout-five-no-intent-no-discovery",
+      "artifacts": [
+        "referral",
+        "policy",
+        "cart",
+        "authorization",
+        "fulfillment"
+      ],
+      "spec_version": "aep-1.0.3",
+      "expected": {
+        "valid": true,
+        "hash_chain_intact": true,
+        "signatures_valid": true,
+        "chain_complete": false,
+        "artifacts_verified": 5
+      },
+      "published_rule": {
+        "valid": true,
+        "hash_chain_intact": true,
+        "signatures_valid": true,
+        "chain_complete": false,
+        "artifacts_verified": 5
+      },
+      "proposed_expected": {
+        "required_layers": [
+          "referral",
+          "intent",
+          "policy",
+          "cart",
+          "authorization",
+          "fulfillment"
+        ],
+        "chain_complete": false,
+        "missing_layers": [
+          "intent"
+        ]
+      },
+      "proposed_rule": {
+        "required_layers": [
+          "referral",
+          "intent",
+          "policy",
+          "cart",
+          "authorization",
+          "fulfillment"
+        ],
+        "chain_complete": false,
+        "missing_layers": [
+          "intent"
+        ]
+      },
+      "relabel": null,
+      "seal_valid": true,
+      "errors": [],
+      "warnings": [],
+      "match": true
+    }
   ]
 }

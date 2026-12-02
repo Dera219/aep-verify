@@ -1,0 +1,221 @@
+{
+  "description": "No intent and no discovery. Five artifacts are below the published minimum (5 against 6), so chain_complete is already false in v1.0.3. Compared with 79-checkout-no-intent, the only difference is the discovery artifact: under the published rule, an optional layer decides the result.",
+  "spec_version": "aep-1.0.3",
+  "proposal": "upstream #79: requiredLayers('ai_referral_standard_checkout', delegationPresent) = referral, intent, [delegation], policy, cart, authorization, fulfillment (not in v1.0.3, which lists no layers for this type)",
+  "transaction_type": "ai_referral_standard_checkout",
+  "ed25519_public_key_base64": "ebVWLo/mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ=",
+  "sealed_bundle_hash": "sha256:b975f733ba5edc591aecbad280f5ef0bc912e9d13cdfce9292d1a629939d859b",
+  "artifacts": [
+    {
+      "sequence_number": 1,
+      "artifact_type": "referral",
+      "hash_input": {
+        "artifact_type": "referral",
+        "actor_type": "user",
+        "actor_id": "hmac:9f2c1a7e5b3d4c6a8e0f1b2d3c4e5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f",
+        "interaction_channel": "text_chat",
+        "payload": {
+          "referral_event_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+          "consumer_ip_hash": "sha256:1f4e6a8c0b2d4f6a8c0e2b4d6f8a0c2e4b6d8f0a2c4e6b8d0f2a4c6e8b0d2f4a",
+          "consumer_ip_country": "US",
+          "user_agent_hash": "sha256:2a5b7c9d1e3f5a7b9c1d3e5f7a9b1c3d5e7f9a1b3c5d7e9f1a3b5c7d9e1f3a5b",
+          "consent_gpc": false,
+          "consent_cookie": "granted",
+          "captured_at": "2026-07-01T12:01:00Z",
+          "idempotency_key": "vec-referral-001"
+        },
+        "metadata": {
+          "merchant_id": "acct_vector_merchant",
+          "spec_version": "aep-1.0.3",
+          "chain_id": "0f1e2d3c-4b5a-4968-8778-695a4b3c2d1e",
+          "session_id_hash": "sha256:02a259aa4e6da6fa2f0ac3207252389ada6ba59a4c5013f0ba5e8644ff559459"
+        },
+        "previous_hash": null,
+        "timestamp": "2026-07-01T12:01:00Z"
+      },
+      "canonical_json": "{\"actor_id\":\"hmac:9f2c1a7e5b3d4c6a8e0f1b2d3c4e5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f\",\"actor_type\":\"user\",\"artifact_type\":\"referral\",\"interaction_channel\":\"text_chat\",\"metadata\":{\"chain_id\":\"0f1e2d3c-4b5a-4968-8778-695a4b3c2d1e\",\"merchant_id\":\"acct_vector_merchant\",\"session_id_hash\":\"sha256:02a259aa4e6da6fa2f0ac3207252389ada6ba59a4c5013f0ba5e8644ff559459\",\"spec_version\":\"aep-1.0.3\"},\"payload\":{\"captured_at\":\"2026-07-01T12:01:00Z\",\"consent_cookie\":\"granted\",\"consent_gpc\":false,\"consumer_ip_country\":\"US\",\"consumer_ip_hash\":\"sha256:1f4e6a8c0b2d4f6a8c0e2b4d6f8a0c2e4b6d8f0a2c4e6b8d0f2a4c6e8b0d2f4a\",\"idempotency_key\":\"vec-referral-001\",\"referral_event_id\":\"a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d\",\"user_agent_hash\":\"sha256:2a5b7c9d1e3f5a7b9c1d3e5f7a9b1c3d5e7f9a1b3c5d7e9f1a3b5c7d9e1f3a5b\"},\"previous_hash\":null,\"timestamp\":\"2026-07-01T12:01:00Z\"}",
+      "current_hash": "sha256:f06838a4a0e08494ee9ffb73ff7103edca0fba3ba7bbf8378593ef7255922ece",
+      "server_signature": "v+B2eXS414GtAg14RZXneYa3HWKIqqnL1Lkgd9byIprjnb8lp6t/qjqmDg9jSpYRgQQsz0tloZmKbGaAZrOsAQ=="
+    },
+    {
+      "sequence_number": 2,
+      "artifact_type": "policy",
+      "hash_input": {
+        "artifact_type": "policy",
+        "actor_type": "merchant",
+        "actor_id": "acct_vector_merchant",
+        "interaction_channel": null,
+        "payload": {
+          "decision_id": "c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f",
+          "policy_engine_vendor": "a-comm",
+          "policy_version": "default-v1",
+          "outcome": "approved",
+          "escalated": false,
+          "auto_generated": true,
+          "rules_triggered": [],
+          "evaluated_at": "2026-07-01T12:04:00Z",
+          "captured_at": "2026-07-01T12:04:00Z",
+          "idempotency_key": "vec-policy-001"
+        },
+        "metadata": {
+          "merchant_id": "acct_vector_merchant",
+          "spec_version": "aep-1.0.3",
+          "chain_id": "0f1e2d3c-4b5a-4968-8778-695a4b3c2d1e",
+          "session_id_hash": "sha256:02a259aa4e6da6fa2f0ac3207252389ada6ba59a4c5013f0ba5e8644ff559459"
+        },
+        "previous_hash": "sha256:f06838a4a0e08494ee9ffb73ff7103edca0fba3ba7bbf8378593ef7255922ece",
+        "timestamp": "2026-07-01T12:04:00Z"
+      },
+      "canonical_json": "{\"actor_id\":\"acct_vector_merchant\",\"actor_type\":\"merchant\",\"artifact_type\":\"policy\",\"interaction_channel\":null,\"metadata\":{\"chain_id\":\"0f1e2d3c-4b5a-4968-8778-695a4b3c2d1e\",\"merchant_id\":\"acct_vector_merchant\",\"session_id_hash\":\"sha256:02a259aa4e6da6fa2f0ac3207252389ada6ba59a4c5013f0ba5e8644ff559459\",\"spec_version\":\"aep-1.0.3\"},\"payload\":{\"auto_generated\":true,\"captured_at\":\"2026-07-01T12:04:00Z\",\"decision_id\":\"c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f\",\"escalated\":false,\"evaluated_at\":\"2026-07-01T12:04:00Z\",\"idempotency_key\":\"vec-policy-001\",\"outcome\":\"approved\",\"policy_engine_vendor\":\"a-comm\",\"policy_version\":\"default-v1\",\"rules_triggered\":[]},\"previous_hash\":\"sha256:f06838a4a0e08494ee9ffb73ff7103edca0fba3ba7bbf8378593ef7255922ece\",\"timestamp\":\"2026-07-01T12:04:00Z\"}",
+      "current_hash": "sha256:dc8c9e3cb243fb36d0d6096aac2899fffefbc0b31f366bf8a81000cd18c2bf5a",
+      "server_signature": "HRmuAEsp0/lp7Sk7zCOjh7DtWCPvVTvPRDvJPOYVYo+g0aqUcRcIBRQ61l9hlYSkI8JQyRJ2WNf5UjdXUX57Ag=="
+    },
+    {
+      "sequence_number": 3,
+      "artifact_type": "cart",
+      "hash_input": {
+        "artifact_type": "cart",
+        "actor_type": "user",
+        "actor_id": "hmac:9f2c1a7e5b3d4c6a8e0f1b2d3c4e5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f",
+        "interaction_channel": "text_chat",
+        "payload": {
+          "cart_id": "d4e5f6a7-b8c9-4d0e-1f2a-3b4c5d6e7f8a",
+          "confirmed": true,
+          "items": [
+            {
+              "product_id": "prod_001",
+              "product_name": "Café Grinder — \"Précis\" model",
+              "quantity": 1,
+              "unit_price": 4599
+            }
+          ],
+          "subtotal": 4599,
+          "shipping": 500,
+          "tax": 401,
+          "discounts": 0,
+          "total": 5500,
+          "currency": "USD",
+          "shipping_address_hash": "sha256:3b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d6e8f0a2b4c6d8e0f2a4b6c",
+          "billing_address_hash": "sha256:3b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d6e8f0a2b4c6d8e0f2a4b6c",
+          "payment_method_token": "pm_vector_token_001",
+          "cart_confirmed_at": "2026-07-01T12:05:00Z",
+          "captured_at": "2026-07-01T12:05:00Z",
+          "idempotency_key": "vec-cart-001"
+        },
+        "metadata": {
+          "merchant_id": "acct_vector_merchant",
+          "spec_version": "aep-1.0.3",
+          "chain_id": "0f1e2d3c-4b5a-4968-8778-695a4b3c2d1e",
+          "session_id_hash": "sha256:02a259aa4e6da6fa2f0ac3207252389ada6ba59a4c5013f0ba5e8644ff559459"
+        },
+        "previous_hash": "sha256:dc8c9e3cb243fb36d0d6096aac2899fffefbc0b31f366bf8a81000cd18c2bf5a",
+        "timestamp": "2026-07-01T12:05:00Z"
+      },
+      "canonical_json": "{\"actor_id\":\"hmac:9f2c1a7e5b3d4c6a8e0f1b2d3c4e5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f\",\"actor_type\":\"user\",\"artifact_type\":\"cart\",\"interaction_channel\":\"text_chat\",\"metadata\":{\"chain_id\":\"0f1e2d3c-4b5a-4968-8778-695a4b3c2d1e\",\"merchant_id\":\"acct_vector_merchant\",\"session_id_hash\":\"sha256:02a259aa4e6da6fa2f0ac3207252389ada6ba59a4c5013f0ba5e8644ff559459\",\"spec_version\":\"aep-1.0.3\"},\"payload\":{\"billing_address_hash\":\"sha256:3b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d6e8f0a2b4c6d8e0f2a4b6c\",\"captured_at\":\"2026-07-01T12:05:00Z\",\"cart_confirmed_at\":\"2026-07-01T12:05:00Z\",\"cart_id\":\"d4e5f6a7-b8c9-4d0e-1f2a-3b4c5d6e7f8a\",\"confirmed\":true,\"currency\":\"USD\",\"discounts\":0,\"idempotency_key\":\"vec-cart-001\",\"items\":[{\"product_id\":\"prod_001\",\"product_name\":\"Café Grinder — \\\"Précis\\\" model\",\"quantity\":1,\"unit_price\":4599}],\"payment_method_token\":\"pm_vector_token_001\",\"shipping\":500,\"shipping_address_hash\":\"sha256:3b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d6e8f0a2b4c6d8e0f2a4b6c\",\"subtotal\":4599,\"tax\":401,\"total\":5500},\"previous_hash\":\"sha256:dc8c9e3cb243fb36d0d6096aac2899fffefbc0b31f366bf8a81000cd18c2bf5a\",\"timestamp\":\"2026-07-01T12:05:00Z\"}",
+      "current_hash": "sha256:093aa19eb726cc4ce6f2603f107e1dcfbc18d51890bb65d593ec388fa6f10bff",
+      "server_signature": "qls/E9XGaTtPQrBTiNOghjX6+HQ1Di0R3KcSz4dUfRtq/gIaW2TfXpPW3CEw1g43wcki8QAssr3B+niK5KEeAw=="
+    },
+    {
+      "sequence_number": 4,
+      "artifact_type": "authorization",
+      "hash_input": {
+        "artifact_type": "authorization",
+        "actor_type": "psp",
+        "actor_id": "stripe",
+        "interaction_channel": null,
+        "payload": {
+          "psp": "stripe",
+          "payment_intent_id": "pi_vector_001",
+          "charge_id": "ch_vector_001",
+          "payment_method_token": "pm_vector_token_001",
+          "payment_method_type": "card",
+          "result": "approved",
+          "amount": 5500,
+          "currency": "USD",
+          "auth_code": "AUTH01",
+          "authorized_at": "2026-07-01T12:06:00Z",
+          "settlement_rail": "card",
+          "stablecoin": null,
+          "network_transaction_id": "MCC0000000001",
+          "card_brand": "visa",
+          "card_last4": "4242",
+          "card_funding": "credit",
+          "card_country": "US",
+          "avs_result": "Y",
+          "cvv_result": "M",
+          "three_ds_result": "not_applicable",
+          "three_ds_version": null,
+          "fraud_score": null,
+          "fraud_engine": null,
+          "captured_at": "2026-07-01T12:06:00Z",
+          "idempotency_key": "vec-authorization-001"
+        },
+        "metadata": {
+          "merchant_id": "acct_vector_merchant",
+          "spec_version": "aep-1.0.3",
+          "chain_id": "0f1e2d3c-4b5a-4968-8778-695a4b3c2d1e",
+          "session_id_hash": "sha256:02a259aa4e6da6fa2f0ac3207252389ada6ba59a4c5013f0ba5e8644ff559459"
+        },
+        "previous_hash": "sha256:093aa19eb726cc4ce6f2603f107e1dcfbc18d51890bb65d593ec388fa6f10bff",
+        "timestamp": "2026-07-01T12:06:00Z"
+      },
+      "canonical_json": "{\"actor_id\":\"stripe\",\"actor_type\":\"psp\",\"artifact_type\":\"authorization\",\"interaction_channel\":null,\"metadata\":{\"chain_id\":\"0f1e2d3c-4b5a-4968-8778-695a4b3c2d1e\",\"merchant_id\":\"acct_vector_merchant\",\"session_id_hash\":\"sha256:02a259aa4e6da6fa2f0ac3207252389ada6ba59a4c5013f0ba5e8644ff559459\",\"spec_version\":\"aep-1.0.3\"},\"payload\":{\"amount\":5500,\"auth_code\":\"AUTH01\",\"authorized_at\":\"2026-07-01T12:06:00Z\",\"avs_result\":\"Y\",\"captured_at\":\"2026-07-01T12:06:00Z\",\"card_brand\":\"visa\",\"card_country\":\"US\",\"card_funding\":\"credit\",\"card_last4\":\"4242\",\"charge_id\":\"ch_vector_001\",\"currency\":\"USD\",\"cvv_result\":\"M\",\"fraud_engine\":null,\"fraud_score\":null,\"idempotency_key\":\"vec-authorization-001\",\"network_transaction_id\":\"MCC0000000001\",\"payment_intent_id\":\"pi_vector_001\",\"payment_method_token\":\"pm_vector_token_001\",\"payment_method_type\":\"card\",\"psp\":\"stripe\",\"result\":\"approved\",\"settlement_rail\":\"card\",\"stablecoin\":null,\"three_ds_result\":\"not_applicable\",\"three_ds_version\":null},\"previous_hash\":\"sha256:093aa19eb726cc4ce6f2603f107e1dcfbc18d51890bb65d593ec388fa6f10bff\",\"timestamp\":\"2026-07-01T12:06:00Z\"}",
+      "current_hash": "sha256:b975f733ba5edc591aecbad280f5ef0bc912e9d13cdfce9292d1a629939d859b",
+      "server_signature": "D/L+25WVfxbmVFxew6KtgKkG8e54evNYcWJRY5jQU3kRFa4iTGacV4TQRRITwnWqZ2axZrpA6Pj0bAKw67oPBg=="
+    },
+    {
+      "sequence_number": 5,
+      "artifact_type": "fulfillment",
+      "hash_input": {
+        "artifact_type": "fulfillment",
+        "actor_type": "fulfillment_provider",
+        "actor_id": "ups",
+        "interaction_channel": null,
+        "payload": {
+          "fulfillment_id": "e5f6a7b8-c9d0-4e1f-2a3b-4c5d6e7f8a9b",
+          "carrier": "UPS",
+          "tracking_number": "1Zvector001",
+          "status": "delivered",
+          "shipped_at": "2026-07-01T12:30:00Z",
+          "delivered_at": "2026-07-01T12:45:00Z",
+          "delivery_address_hash": "sha256:3b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d6e8f0a2b4c6d8e0f2a4b6c",
+          "delivery_address_match": true,
+          "captured_at": "2026-07-01T12:46:00Z",
+          "idempotency_key": "vec-fulfillment-001"
+        },
+        "metadata": {
+          "merchant_id": "acct_vector_merchant",
+          "spec_version": "aep-1.0.3",
+          "chain_id": "0f1e2d3c-4b5a-4968-8778-695a4b3c2d1e",
+          "session_id_hash": "sha256:02a259aa4e6da6fa2f0ac3207252389ada6ba59a4c5013f0ba5e8644ff559459"
+        },
+        "previous_hash": "sha256:b975f733ba5edc591aecbad280f5ef0bc912e9d13cdfce9292d1a629939d859b",
+        "timestamp": "2026-07-01T12:07:00Z"
+      },
+      "canonical_json": "{\"actor_id\":\"ups\",\"actor_type\":\"fulfillment_provider\",\"artifact_type\":\"fulfillment\",\"interaction_channel\":null,\"metadata\":{\"chain_id\":\"0f1e2d3c-4b5a-4968-8778-695a4b3c2d1e\",\"merchant_id\":\"acct_vector_merchant\",\"session_id_hash\":\"sha256:02a259aa4e6da6fa2f0ac3207252389ada6ba59a4c5013f0ba5e8644ff559459\",\"spec_version\":\"aep-1.0.3\"},\"payload\":{\"captured_at\":\"2026-07-01T12:46:00Z\",\"carrier\":\"UPS\",\"delivered_at\":\"2026-07-01T12:45:00Z\",\"delivery_address_hash\":\"sha256:3b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d6e8f0a2b4c6d8e0f2a4b6c\",\"delivery_address_match\":true,\"fulfillment_id\":\"e5f6a7b8-c9d0-4e1f-2a3b-4c5d6e7f8a9b\",\"idempotency_key\":\"vec-fulfillment-001\",\"shipped_at\":\"2026-07-01T12:30:00Z\",\"status\":\"delivered\",\"tracking_number\":\"1Zvector001\"},\"previous_hash\":\"sha256:b975f733ba5edc591aecbad280f5ef0bc912e9d13cdfce9292d1a629939d859b\",\"timestamp\":\"2026-07-01T12:07:00Z\"}",
+      "current_hash": "sha256:d4e9209feb0232c31ec7dc6dec5fec53792547e81b49e162610ce9c7edf38e6f",
+      "server_signature": "Dk+FWExED1d+JkufIfeLgIVthiIDewVE4b+O77EPl2pmOl7sgmXW0qedQAhDPOUqEtJqrC3RKUv9JnOO2bHrDw=="
+    }
+  ],
+  "expected_verification": {
+    "valid": true,
+    "hash_chain_intact": true,
+    "signatures_valid": true,
+    "chain_complete": false,
+    "artifacts_verified": 5
+  },
+  "proposed_verification": {
+    "required_layers": [
+      "referral",
+      "intent",
+      "policy",
+      "cart",
+      "authorization",
+      "fulfillment"
+    ],
+    "chain_complete": false,
+    "missing_layers": [
+      "intent"
+    ]
+  }
+}
