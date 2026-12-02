@@ -31,7 +31,12 @@ from .canonical import CanonicalizationError, canonicalize
 
 VERIFIER_ID = "aep-verify/0.2.0"
 SPEC_VERSION = "aep-1.0.3-rc.2"
-SUPPORTED_SPEC_VERSIONS: frozenset[str] = frozenset({SPEC_VERSION})
+SPEC_VERSION_1_0_3 = "aep-1.0.3"
+SUPPORTED_SPEC_VERSIONS: frozenset[str] = frozenset({SPEC_VERSION, SPEC_VERSION_1_0_3})
+
+# §2.7 chain-level fields: inside the hashed metadata of every artifact in a chain whose
+# spec_version is 1.0.3 or later (gated by version; rc.2 chains stay valid without them).
+CHAIN_LEVEL_FIELDS: tuple[str, ...] = ("chain_id", "merchant_id", "session_id_hash", "spec_version")
 
 # §4.1 / Appendix B: the exhaustive per-artifact hash input.
 HASH_INPUT_FIELDS: tuple[str, ...] = (
@@ -257,6 +262,45 @@ def expected_count_by_presence(transaction_type: str, delegation_present: bool) 
     except KeyError:
         raise ChainFormatError(f"unknown transaction_type {show(transaction_type)}") from None
     return with_delegation if delegation_present else without
+
+
+def required_layers(transaction_type: str, delegation_present: bool) -> tuple[str, ...] | None:
+    """v1.0.3 Appendix B `requiredLayers` (§5 layer rule, upstream #98 and #103).
+
+    Every listed layer must be present at least once among artifacts whose hash and signature
+    checks pass. Discovery is never an expected layer (§3.1); delegation is expected exactly when
+    the chain contains one (§3.9.2). Returns None for ai_referral_standard_checkout, whose layers
+    v1.0.3 does not list; §5 gives a count-based minimum for it (#79).
+    """
+    delegation: tuple[str, ...] = ("delegation",) if delegation_present else ()
+    if transaction_type == "ai_referral_agent_session":
+        return ("referral", "intent", *delegation, "policy", "cart", "authorization", "fulfillment")
+    if transaction_type == "ai_referral_standard_checkout":
+        return None
+    if transaction_type == "agent_session_only":
+        return ("intent", *delegation, "policy", "cart", "authorization", "fulfillment")
+    if transaction_type == "direct_web":
+        return ("intent", "policy", "cart", "authorization", "fulfillment")
+    raise ChainFormatError(f"unknown transaction_type {show(transaction_type)}")
+
+
+def complete_by_layers(
+    transaction_type: str, delegation_present: bool, passing_types: list[str]
+) -> tuple[bool, list[str]]:
+    """§5 chain_complete over the artifact types of artifacts whose hash and signature pass.
+
+    Returns (chain_complete, missing layers). Repeat fulfillment and post-seal refund artifacts
+    never change the result. For ai_referral_standard_checkout the §5 count minimum applies:
+    passing artifacts, refunds excluded, at least expectedArtifactCount(type, delegationPresent).
+    """
+    required = required_layers(transaction_type, delegation_present)
+    if required is None:
+        counted = sum(1 for kind in passing_types if kind != "refund")
+        minimum = expected_count_by_presence(transaction_type, delegation_present)
+        return counted >= minimum, []
+    present = set(passing_types)
+    missing = [layer for layer in required if layer not in present]
+    return not missing, missing
 
 
 @dataclass
@@ -558,6 +602,48 @@ def _check_artifact(
     return check, (stored if stored_ok else computed)
 
 
+def _check_chain_level_fields(
+    artifacts: list[ArtifactRecord], spec_version: str, errors: list[str]
+) -> None:
+    """§2.7 presence check for a chain at spec_version 1.0.3 or later (gated by version).
+
+    The four chain-level fields sit inside the hashed metadata of every artifact, so the
+    signature covers them, and they agree across the chain. captured_at and idempotency_key sit
+    at the top level of every payload; delegation no longer gets the protocol_metadata fallback.
+    """
+    seen: dict[str, Any] = {}
+    for i, artifact in enumerate(artifacts, start=1):
+        metadata = artifact.metadata
+        for name in CHAIN_LEVEL_FIELDS:
+            value = metadata.get(name)
+            if value is None:
+                errors.append(
+                    f"artifact {i}: metadata.{name} missing; required in the hashed metadata at "
+                    f"spec_version {spec_version} (§2.7)"
+                )
+                continue
+            if name == "session_id_hash" and not (isinstance(value, str) and HASH_RE.match(value)):
+                errors.append(
+                    f"artifact {i}: metadata.session_id_hash {show(value)} is not "
+                    "'sha256:' + 64 lowercase hex (§2.7)"
+                )
+            elif name in ("chain_id", "merchant_id") and not (isinstance(value, str) and value):
+                errors.append(f"artifact {i}: metadata.{name} must be a non-empty string (§2.7)")
+            if name in seen and seen[name] != value:
+                errors.append(
+                    f"artifact {i}: metadata.{name} {show(value)} differs from the chain's "
+                    f"{show(seen[name])} (§2.7)"
+                )
+            seen.setdefault(name, value)
+        payload = artifact.payload
+        for name in ("captured_at", "idempotency_key"):
+            if name not in payload:
+                errors.append(
+                    f"artifact {i} ({artifact.artifact_type}): payload.{name} missing; required "
+                    f"at the top level of payload at spec_version {spec_version} (§2.7)"
+                )
+
+
 def _check_order(
     artifacts: list[ArtifactRecord], transaction_type: str | None, errors: list[str]
 ) -> int | None:
@@ -854,17 +940,18 @@ def type_candidates(artifacts: list[ArtifactRecord], protocol: str | None) -> li
         for a in artifacts
         if isinstance(a.artifact_type, str) and a.artifact_type in PRE_SEAL_ORDER
     }
-    counted = sum(1 for a in artifacts if a.artifact_type != "refund")
+    kinds = [a.artifact_type for a in artifacts if isinstance(a.artifact_type, str)]
+    delegation_present = "delegation" in present
     out: list[dict[str, Any]] = []
     for name in TRANSACTION_TYPES:
         if not present <= TYPE_LAYERS[name]:
             continue
-        expected = expected_artifact_count(name, protocol or "GENERIC")
+        complete, _missing = complete_by_layers(name, delegation_present, kinds)
         out.append(
             {
                 "transaction_type": name,
-                "expected_artifact_count": expected,
-                "chain_complete": counted == expected,
+                "expected_artifact_count": expected_count_by_presence(name, delegation_present),
+                "chain_complete": complete,
             }
         )
     return out
@@ -906,6 +993,9 @@ def verify_chain(
             verified_at,
             len(artifacts),
         )
+
+    if resolved == SPEC_VERSION_1_0_3:
+        _check_chain_level_fields(artifacts, resolved, errors)
 
     if transaction_type is not None and transaction_type not in TRANSACTION_TYPES:
         errors.append(f"unknown transaction_type {show(transaction_type)} (§2.2)")
@@ -969,20 +1059,26 @@ def verify_chain(
     evidence_tier = "D" if not present else None
     binding = _ap2_binding(delegation, cart, errors)
 
-    # §2.2 / §5 completeness.
+    # §5 completeness, v1.0.3 layer rule (#98, #103). Not gated by spec_version: v1.0.3 applies
+    # it to earlier chains too, where it can change chain_complete but never valid.
     counted = sum(1 for a in artifacts if a.artifact_type != "refund")
+    delegation_present = delegation is not None
+    passing_types = [
+        c.artifact_type
+        for c in checks
+        if c.hash_matches and c.signature_valid and isinstance(c.artifact_type, str)
+    ]
     expected: int | None = None
     chain_complete = False
     if transaction_type is not None:
-        expected = expected_artifact_count(transaction_type, protocol)
-        chain_complete = counted == expected
-        alternative = expected_count_by_presence(transaction_type, delegation is not None)
-        if alternative != expected:
+        expected = expected_count_by_presence(transaction_type, delegation_present)
+        chain_complete, missing_layers = complete_by_layers(
+            transaction_type, delegation_present, passing_types
+        )
+        if missing_layers:
             warnings.append(
-                f"Appendix B expectedArtifactCount({show(transaction_type)}, "
-                f"protocol={show(protocol)}) "
-                f"= {expected}, but counting by delegation presence (§2.2 prose) gives "
-                f"{alternative}; chain_complete follows Appendix B"
+                f"chain_complete false: expected layers {missing_layers} are not present among "
+                "artifacts whose hash and signature checks pass (§5, Appendix B requiredLayers)"
             )
     else:
         warnings.append("transaction_type not supplied; chain_complete cannot be computed (§2.2)")

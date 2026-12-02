@@ -26,7 +26,7 @@ from .chain import ChainFormatError, verify_chain
 from .keys import KeyFormatError, load_public_key
 from .vectors import format_report, run_vectors
 
-DEFAULT_VECTORS = Path(__file__).resolve().parent.parent / "vectors" / "v1.0.3-rc.2"
+DEFAULT_VECTORS = Path(__file__).resolve().parent.parent / "vectors" / "v1.0.3"
 
 
 def _read_json(path: str) -> Any:

@@ -814,20 +814,23 @@ ATTACKS: tuple[Attack, ...] = (
         UNDETECTED,
         REFUSED_LOG,
         "Nothing commits to the last artifact, and the seal covers only the pre-seal chain. "
-        "The truncated bundle reports chain_complete true where the honest one reports false.",
+        "Under the rc.2 count rule the truncated bundle reported chain_complete true where the "
+        "honest one reported false; under the v1.0.3 layer rule (#98) both report true, and the "
+        "truncation is still undetected.",
     ),
     Attack(
         "retype-transaction",
         OUTSIDER,
         "unattributed",
-        "Relabel an agent session as a storefront checkout so the artifact count fits",
+        "Relabel an agent session as a storefront checkout",
         _retype,
         UNDETECTED,
         UNDETECTED,
         UNDETECTED,
-        "No artifact carries the transaction type (§2.7 lists no such field), yet it alone "
-        "sets the expected count. The honest bundle reports chain_complete false; the "
-        "relabelled one, true.",
+        "No artifact carries the transaction type (§2.7 lists no such field). Under the rc.2 "
+        "count rule the honest bundle reported chain_complete false and the relabelled one "
+        "true; under the v1.0.3 layer rule (#103) both report true, so the relabel no longer "
+        "changes completeness, but the type is still bound by no hash (upstream #102).",
     ),
 )
 
@@ -1058,7 +1061,8 @@ def render_report(run: DemoRun, files: dict[str, str]) -> str:
         "",
         f"`{TRANSACTION_TYPE}` without a delegation artifact: no agentic payment protocol was "
         "in play, so the chain is `GENERIC` and §3.9.2 requires delegation to be omitted. "
-        "Seven artifacts, the Appendix B count for that case.",
+        "Seven artifacts; every layer v1.0.3 Appendix B `requiredLayers` lists for that case "
+        "is present.",
         "",
         "## The honest bundle",
         "",
@@ -1127,7 +1131,7 @@ def render_report(run: DemoRun, files: dict[str, str]) -> str:
             "",
         ]
     lines += [
-        "## What no v1.0.3-rc.2 verifier can establish",
+        "## What no v1.0.3-rc.2 verifier can establish (and what v1.0.3 changed)",
         "",
         "1. **When.** A signature proves which key signed, not when. §4.3 says so: the chain "
         'and its signature "attest to integrity, not to existence at a point in time as '
@@ -1137,9 +1141,10 @@ def render_report(run: DemoRun, files: dict[str, str]) -> str:
         'deletion is detectable "at every subsequent artifact"; a deleted tail has none. '
         "Neither anchoring target §4.3 names closes this: the seal stops at authorization, "
         "and an export hash is computed after the exporter has chosen what to include. Cutting "
-        "the tail can even *raise* `chain_complete`: the honest returned-parcel chain counts "
-        "eight artifacts against an expected seven and reports false; the truncated one reports "
-        "true (`hide-return`). A head log written as each event arrives closes it (third "
+        "the tail could even *raise* `chain_complete` under the rc.2 count rule: the honest "
+        "returned-parcel chain counted eight artifacts against an expected seven and read false, "
+        "the truncated one read true (`hide-return`). The v1.0.3 layer rule (#98) removed that "
+        "inversion, not the truncation. A head log written as each event arrives closes it (third "
         "column). Upstream #16's disclosure manifest (deferred to v1.0.4) lets an honest "
         "exporter declare omissions, but the exporter writes it.",
         "3. **That the delivery happened.** The fulfillment artifact is signed by the "
@@ -1157,11 +1162,14 @@ def render_report(run: DemoRun, files: dict[str, str]) -> str:
         "`merchantName`, `exportedAt` and `customerHistory` are unsigned (`unbound-fields`, "
         "`fabricate-history`). Upstream #3 and #16 scope the export hash and export record "
         "for v1.0.3-final.",
-        "6. **Whether the chain is complete.** `chain_complete` compares the artifact count "
-        "with the count Appendix B expects for the transaction type, and no artifact records "
-        'the type. §3.1 says discovery "is absent from most chains", yet the expected count '
-        "for an agent session assumes it, so the honest `unattributed` chain reports false; "
-        "relabelled as a storefront checkout it reports true (`retype-transaction`).",
+        "6. **Whether the chain is complete.** Under rc.2, `chain_complete` compared the "
+        "artifact count with the count Appendix B expects, and the agent-session count assumed "
+        'discovery, which §3.1 says "is absent from most chains": the honest `unattributed` '
+        "chain read false and, relabelled as a storefront checkout, true "
+        "(`retype-transaction`). v1.0.3 replaced the count with the layer rule and made "
+        "discovery never expected (#98, #103), so both now read true; its §5 also states that "
+        "completeness is not claimed. The transaction type itself is still covered by no hash "
+        "(upstream #102).",
         "",
         "## What closes each gap",
         "",
@@ -1176,15 +1184,15 @@ def render_report(run: DemoRun, files: dict[str, str]) -> str:
         "| unsigned wrapper | `unbound-fields`, `fabricate-history` | an export hash and "
         "exporter signature | #3, #16, v1.0.3-final |",
         "| unbound transaction type | `retype-transaction` | the type in hashed `metadata` | "
-        "draft Issue G |",
+        "upstream #102, open |",
         "",
         "## Notes for the specification (drafts, not filed)",
         "",
-        '- §3.7 calls `delivery_address_match` impossible to forge "without breaking the hash '
-        'chain upstream". The merchant computes and signs that boolean, so a signed `true` '
-        "beside two different hashes breaks nothing. The claim holds only if verifiers "
-        "recompute it, and §5 does not list that step. aep-verify recomputes it "
-        "(`flip-address-match`).",
+        '- §3.7 (rc.2) called `delivery_address_match` impossible to forge "without breaking '
+        'the hash chain upstream". The merchant computes and signs that boolean, so a signed '
+        "`true` beside two different hashes breaks nothing. aep-verify recomputes it "
+        "(`flip-address-match`). Resolved in v1.0.3 (#100): §3.7 now says the value is "
+        "recomputable from two hashes and that §5 does not recompute it.",
         "- §3.6 requires `network_transaction_id` on card authorizations, and §3.6/§8.3 require "
         "rejecting any authorization payload containing a 13-19 digit run that passes Luhn. "
         "Exactly one in ten 15-digit numbers passes Luhn, so a numeric 15-digit network ID "
@@ -1196,10 +1204,10 @@ def render_report(run: DemoRun, files: dict[str, str]) -> str:
         "- The transaction type is not a §2.7 chain-level field, so the input that decides "
         "`chain_complete` is covered by no hash. Carrying it in the hashed `metadata`, like "
         "`merchant_id`, would bind it.",
-        "- §3.1 makes discovery platform-only and absent from most chains, while Appendix B's "
-        "`ai_referral_agent_session` count includes it, so most honest chains of that type "
-        "report `chain_complete: false`. Related: §5 tests `==` against counts §2.2 calls "
-        "minimums (`notes/issues-draft.md` in aep-verify, Issue C).",
+        "- Resolved in v1.0.3 (#98, #103): §3.1 made discovery platform-only while Appendix B's "
+        "`ai_referral_agent_session` count included it, and §5 tested `==` against counts §2.2 "
+        'calls minimums (`notes/issues-draft.md`, Issue C). The layer rule and "discovery is '
+        'never an expected layer" fix both.',
         "",
         "## Files",
         "",

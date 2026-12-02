@@ -21,3 +21,20 @@ SHA-256 of the vendored copies:
 
 The Ed25519 seed in `keys.json` is a published TEST key. It must never be used
 outside test vectors.
+
+## v1.0.3 (final)
+
+The files under `v1.0.3/` are verbatim copies of
+
+    https://github.com/A-Comm-Tech/a-comm-evidence-protocol/tree/main/vectors/v1.0.3
+    upstream commit at copy time: 261a005 (2026-12-01; vectors added in PR #130, 5032711)
+
+Same copyright and Apache-2.0 license as above. `a-genesis.json` and `keys.json` are
+byte-identical to the rc.2 copies; `b-chain.json` (now 7 artifacts) and
+`h-canonicalization.json` (one added case) changed. SHA-256 of the vendored copies:
+
+    18d8102a0b97d1c96fd18044fe8951afbc6ad9dcac75f1c8caa05701ff634bc5  README.md
+    71b9bde290586e6aba6e082cfc5d0c4d0c22cf9f3401103d47579e40925c078e  a-genesis.json
+    79a9067f4a6ea5ee8dd8f3ed1d5883870bba964a32c1b7f3db2d8107a79409bf  b-chain.json
+    8f9293e9659e8dcd96b71e2868ec4ac6c3916c42f78f2d28efca8b6143a46627  h-canonicalization.json
+    d7d804a96e66efb8f6973c984a6761ea86ef0ac8523434b57229cefa0934039e  keys.json

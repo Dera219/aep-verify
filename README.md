@@ -2,7 +2,7 @@
 
 An independent, from-the-text verifier for the
 [A-Comm Evidence Protocol](https://github.com/A-Comm-Tech/a-comm-evidence-protocol)
-(AEP) draft v1.0.3-rc.2: the hash chain, the Ed25519 seal, the structural
+(AEP) v1.0.3 (released 2026-12-01; the v1.0.3-rc.2 draft is still accepted): the hash chain, the Ed25519 seal, the structural
 MUSTs a verifier can check without third-party keys, and the §6.2
 DisputeBundle export gate. It was written against the specification text and
 then run against the published §6.3 conformance vectors. Every vector outcome,
@@ -192,12 +192,12 @@ and is itself a test (`tests/test_demo.py`).
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest -q      # 285 tests
+.venv/bin/python -m pytest -q      # 312 tests
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 .venv/bin/python -m mypy           # strict
 ```
 
-285 tests: the vectors, the canonicalizer edge cases (control characters,
+312 tests: the v1.0.3 and rc.2 vectors, the v1.0.3 §5 layer rule, §2.7 presence check and upstream #103 chains (16, `tests/test_v103.py`), the canonicalizer edge cases (control characters,
 non-BMP key order, NFC collisions, floats, 2**53, lone surrogates, duplicate
 names, nesting depth), a cross-check against stock RFC 8785, the DisputeBundle
 gate, wrapper cross-checks, anchored seal and head log (39), 30 tamper cases on

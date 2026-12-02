@@ -1,4 +1,4 @@
-"""Run the published §6.3 conformance vectors (a), (b), (h) and keys.json."""
+"""Run the published §6.3 conformance vectors (a), (b), (h) and keys.json (rc.2 or v1.0.3)."""
 
 from __future__ import annotations
 
@@ -140,24 +140,40 @@ def run_vectors(directory: Path) -> list[Case]:
     cases.append(
         Case("b", "verify_chain signatures_valid", "PASS" if result.signatures_valid else "FAIL")
     )
+    count = len(b["artifacts"])
     cases.append(
         Case(
             "b",
-            "verify_chain artifacts_verified == 8",
-            "PASS" if result.artifacts_verified == 8 else "FAIL",
+            f"verify_chain artifacts_verified == {count}",
+            "PASS" if result.artifacts_verified == count else "FAIL",
             str(result.artifacts_verified),
         )
     )
     cases.append(Case("b", "verify_chain seal_valid", "PASS" if result.seal_valid else "FAIL"))
-    cases.append(
-        Case(
-            "b",
-            "chain_complete (Appendix B, protocol-based)",
-            "NOTE",
-            f"chain_complete={result.chain_complete} "
-            f"expected={result.expected_artifact_count} total={result.total_artifacts}",
+    # v1.0.3 vector (b) states the §5 result a verifier must produce; earlier sets did not.
+    expected = b.get("expected_verification")
+    if isinstance(expected, dict):
+        observed = result.to_dict()
+        for key, want in expected.items():
+            got = observed.get(key)
+            cases.append(
+                Case(
+                    "b",
+                    f"expected_verification.{key} == {json.dumps(want)}",
+                    "PASS" if got == want else "FAIL",
+                    "" if got == want else f"got {json.dumps(got)}",
+                )
+            )
+    else:
+        cases.append(
+            Case(
+                "b",
+                "chain_complete (§5 layer rule)",
+                "NOTE",
+                f"chain_complete={result.chain_complete} "
+                f"expected_minimum={result.expected_artifact_count} total={result.total_artifacts}",
+            )
         )
-    )
     for w in result.warnings:
         cases.append(Case("b", "warning", "NOTE", w))
     return cases

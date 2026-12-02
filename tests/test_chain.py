@@ -58,12 +58,13 @@ def test_vector_b_full_chain_is_valid(chain_vector, public_key):
     assert result.protocol_envelopes_verified == []
     assert result.cart_payment_binding_verified is None
     assert result.errors == []
-    # Documented discrepancy: Appendix B keys the count on protocol, so the official
-    # 8-artifact GENERIC chain is "incomplete" under the literal function.
-    assert result.expected_artifact_count == 7
-    assert result.chain_complete is False
-    assert any("§2.2 prose" in w for w in result.warnings)
-    assert any("§3.9.2" in w for w in result.warnings)
+    # v1.0.3 layer rule (#98, #103), applied to earlier chains too: the rc.2 chain carries an
+    # (empty GENERIC) delegation artifact, so delegation is an expected layer and is present.
+    # Under the rc.2 count rule this chain was "incomplete" (8 artifacts against 7).
+    assert result.expected_artifact_count == 8
+    assert result.chain_complete is True
+    assert not any("§2.2 prose" in w for w in result.warnings)
+    assert any("§3.9.2" in w for w in result.warnings)  # #96: empty GENERIC delegation warns
 
 
 def test_flat_record_shape_is_accepted(artifacts, public_key):

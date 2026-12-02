@@ -176,7 +176,7 @@ def test_unbound_chain_lists_both_fitting_types() -> None:
         {
             "transaction_type": "ai_referral_agent_session",
             "expected_artifact_count": 7,
-            "chain_complete": False,
+            "chain_complete": True,  # v1.0.3: discovery is never expected (#103)
         },
         {
             "transaction_type": "ai_referral_standard_checkout",
@@ -188,7 +188,9 @@ def test_unbound_chain_lists_both_fitting_types() -> None:
 
 def test_relabel_keeps_the_bound_answer() -> None:
     observed = TYPES["bound-type-differs-from-bundle"].observed
-    assert observed["chain_complete"] is False and observed["expected_artifact_count"] == 7
+    # v1.0.3: the bound agent-session chain is complete without discovery, so relabelling no
+    # longer changes completeness; the bound-type check still refuses the contradiction.
+    assert observed["chain_complete"] is True and observed["expected_artifact_count"] == 7
     assert observed["exportable"] is False
 
 

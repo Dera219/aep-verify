@@ -40,6 +40,7 @@ from .chain import (
     POST_SEAL_TYPES,
     PRE_SEAL_ORDER,
     SPEC_VERSION,
+    SUPPORTED_SPEC_VERSIONS,
     TIMESTAMP_RE,
     TRANSACTION_TYPES,
     TYPE_LAYERS,
@@ -537,8 +538,10 @@ class ChainBuilder:
     def __post_init__(self) -> None:
         if self.transaction_type not in TRANSACTION_TYPES:
             raise ProducerError(f"unknown transaction_type {show(self.transaction_type)} (§2.2)")
-        if self.spec_version != SPEC_VERSION:
-            raise ProducerError(f"this producer emits {SPEC_VERSION} only (§0.1, §2.7)")
+        if self.spec_version not in SUPPORTED_SPEC_VERSIONS:
+            raise ProducerError(
+                f"this producer emits {sorted(SUPPORTED_SPEC_VERSIONS)} only (§0.1, §2.7)"
+            )
         for name in ("chain_id", "merchant_id"):
             if not isinstance(getattr(self, name), str) or not getattr(self, name):
                 raise ProducerError(f"{name} must be a non-empty string (§2.7)")

@@ -90,7 +90,7 @@ def test_every_produced_chain_verifies_cleanly(variant):
     )
     assert result.valid, result.errors
     assert result.errors == [] and result.warnings == []
-    assert result.chain_complete is (variant != "returned")  # Issue C: == penalizes 2 events
+    assert result.chain_complete is True  # v1.0.3 layer rule: repeat events no longer penalized
 
 
 def test_production_is_deterministic():
@@ -117,7 +117,7 @@ def test_metadata_carries_the_chain_level_fields():
     "overrides, needle",
     [
         ({"transaction_type": "kiosk"}, "unknown transaction_type"),
-        ({"spec_version": "aep-1.0.2"}, "emits aep-1.0.3-rc.2 only"),
+        ({"spec_version": "aep-1.0.2"}, r"emits \['aep-1.0.3', 'aep-1.0.3-rc.2'\] only"),
         ({"chain_id": ""}, "chain_id must be a non-empty string"),
         ({"session_id_hash": "raw-session-token"}, "session_id_hash"),
     ],

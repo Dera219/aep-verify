@@ -57,8 +57,10 @@ def test_honest_bundles_verify_with_no_noise(run):
         assert v.valid and outcome.exportable, (name, v.errors, outcome.gate_reasons)
         assert outcome.warnings == [] and v.warnings == [] and v.errors == []
         assert outcome.wrapper_contradictions == [] and outcome.embedded_disagreements == []
-    assert run.honest["returned"].verification.chain_complete is False
-    assert run.honest["unattributed"].verification.chain_complete is False  # §3.1 vs App. B
+    # v1.0.3 layer rule: a repeat fulfillment and a refund (returned) and a missing discovery
+    # (unattributed) no longer make an honest chain "incomplete" (#98, #103).
+    assert run.honest["returned"].verification.chain_complete is True
+    assert run.honest["unattributed"].verification.chain_complete is True
 
 
 def test_two_forgeries_are_byte_identical_to_the_honest_export(run):
@@ -70,15 +72,20 @@ def test_two_forgeries_are_byte_identical_to_the_honest_export(run):
     }
 
 
-def test_truncation_raises_chain_complete(run):
+def test_truncation_no_longer_changes_chain_complete(run):
+    # Under the rc.2 count rule the truncated bundle reported chain_complete true where the
+    # honest one reported false. Under the v1.0.3 layer rule both are complete; the truncation
+    # is still undetected without the head log (§5 "Completeness is not claimed").
     r = _result(run, "hide-return")
-    assert run.honest["returned"].verification.chain_complete is False
+    assert run.honest["returned"].verification.chain_complete is True
     assert r.plain.chain_complete is True and r.plain.exportable
 
 
-def test_relabelling_the_type_makes_the_count_fit(run):
+def test_relabelling_the_type_is_accepted_but_no_longer_needed(run):
+    # rc.2: relabelling made the count fit. v1.0.3: the honest unattributed chain is already
+    # complete (discovery is never expected), and the relabelled one is still accepted.
     r = _result(run, "retype-transaction")
-    assert run.honest["unattributed"].verification.chain_complete is False
+    assert run.honest["unattributed"].verification.chain_complete is True
     assert r.plain.chain_complete is True and r.plain.exportable
     assert r.bundle["transaction"]["transactionType"] == "ai_referral_standard_checkout"
 

@@ -1,3 +1,46 @@
+# Conformance record: aep-verify 0.2.0 (branch spec/v1.0.3) against AEP v1.0.3 (final)
+
+Run on 2026-12-02 with `aep-verify vectors` (now the default directory) against the vectors
+vendored under `vectors/v1.0.3/` (upstream commit `261a005`, v1.0.3 released 2026-11-30/12-01).
+
+| Vector | Result |
+|---|---|
+| keys.json (unchanged from rc.2) | PASS |
+| (h) six cases, including the new `key-order-non-bmp-utf16` (UTF-16 code-unit order, I17) | PASS |
+| (a) genesis (byte-identical to rc.2; declares `aep-1.0.3-rc.2`) | PASS (byte-for-byte) |
+| (b) 7-artifact chain: canonical bytes, `current_hash`, `previous_hash` link, Ed25519 signature verified and reproduced from the seed, for every artifact; seal | PASS |
+| (b) `expected_verification` block (`valid`, `hash_chain_intact`, `signatures_valid`, `chain_complete: true`, `artifacts_verified: 7`) | PASS, every key |
+
+56 checks, 0 failures, 0 notes. The rc.2 set (`aep-verify vectors vectors/v1.0.3-rc.2`) still
+passes 55 of 55.
+
+What changed in the verifier for v1.0.3:
+
+- `aep-1.0.3` is accepted alongside `aep-1.0.3-rc.2`; any other version is still refused (§0.1).
+- §5 `chain_complete` uses the layer rule (upstream #98, #103): every layer in Appendix B
+  `requiredLayers(transaction_type, delegationPresent)` must be the type of at least one artifact
+  whose hash and signature checks pass. Discovery is never expected; repeat fulfillment and refund
+  artifacts do not change the result; `ai_referral_standard_checkout` keeps the §5 count minimum.
+  As v1.0.3 states, the rule is not gated by version, so rc.2 chains can get a different
+  `chain_complete` (never a different `valid`).
+- §2.7 presence check for chains at `aep-1.0.3`: `chain_id`, `merchant_id`, `session_id_hash`
+  (`sha256:` + 64 hex) and `spec_version` in the hashed metadata of every artifact, consistent
+  across the chain, and `captured_at` and `idempotency_key` at the top level of every payload.
+- The empty GENERIC delegation warning (#96) is unchanged.
+
+Upstream #103 confirmation (`aep-verify upstream-vectors`, files
+`vectors/proposals/103-*.json`): the six-artifact `ai_referral_agent_session` chain without
+discovery (v1.0.3 vector (b) minus discovery, re-signed with the test key) and the
+seven-artifact chain with discovery (vector (b) as published) are both `valid`, sealed and
+`chain_complete: true`. Under the rc.2 count rule the six-artifact chain was incomplete (6 against 7).
+
+Known follow-up before this reaches `main`: the `aep-verify demo` report text still narrates the
+rc.2 count rule (its "truncation raises chain_complete" and "relabel makes the count fit"
+findings); under the v1.0.3 layer rule those two observations no longer hold, while the
+byte-identical-forgery and head-log findings are unchanged.
+
+---
+
 # Conformance record: aep-verify 0.2.0 against AEP v1.0.3-rc.2
 
 Run on 2026-10-15 with `aep-verify vectors` against the vectors vendored under

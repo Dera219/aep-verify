@@ -26,11 +26,12 @@ from typing import Any
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from .canonical import canonicalize
-from .chain import compute_hash, sign_hash, verify_chain
+from .chain import compute_hash, expected_artifact_count, sign_hash, verify_chain
 from .keys import private_key_from_seed_base64, public_key_to_base64
 from .produce import check_payload
 
 RC2_DIR = Path(__file__).resolve().parent.parent / "vectors" / "v1.0.3-rc.2"
+V103_DIR = RC2_DIR.parent / "v1.0.3"
 SPEC_VERSION = "aep-1.0.3-rc.2"
 VERIFIED_AT = "2026-11-20T12:00:00Z"
 
@@ -422,12 +423,79 @@ def ingestion_vector() -> dict[str, Any]:
 # --------------------------------------------------------------------------------------------
 
 
+# --------------------------------------------------------------------------------------------
+# #103: discovery is never an expected layer (confirmation run on v1.0.3-final)
+# --------------------------------------------------------------------------------------------
+
+
+def rc2_count_complete(artifacts: list[dict[str, Any]], transaction_type: str) -> bool:
+    """The superseded rc.2 reading: the artifact count, refunds excluded, equals Appendix B's
+    protocol-based expectedArtifactCount. Kept only to show what the layer rule changed."""
+    counted = sum(1 for a in artifacts if a["artifact_type"] != "refund")
+    return counted == expected_artifact_count(transaction_type, "GENERIC")
+
+
+def issue_103_vectors() -> dict[str, dict[str, Any]]:
+    """The two ai_referral_agent_session chains promised on #103, at spec_version aep-1.0.3.
+
+    The seven-artifact chain with discovery is v1.0.3 vector (b) exactly as published. The
+    six-artifact chain is the same hash inputs without the discovery artifact, re-linked and
+    re-signed with the published test key (unchanged from rc.2), so the only difference is that
+    discovery is absent. Under the v1.0.3 layer rule both are complete.
+    """
+    b = json.loads((V103_DIR / "b-chain.json").read_text())
+    private, public = _test_key()
+    if public != b["ed25519_public_key_base64"]:
+        raise RuntimeError("v1.0.3 vector (b) is not signed by the keys.json test key")
+    seven = copy.deepcopy(b["artifacts"])
+    six = _sign_chain(
+        [a["hash_input"] for a in b["artifacts"] if a["artifact_type"] != "discovery"], private
+    )
+    out: dict[str, dict[str, Any]] = {}
+    for name, description, records in (
+        (
+            "103-agent-session-six-no-discovery",
+            "ai_referral_agent_session without discovery and without delegation: referral, "
+            "intent, policy, cart, authorization, fulfillment. v1.0.3 vector (b) minus its "
+            "discovery artifact, re-signed with the keys.json test key. Every layer in "
+            "requiredLayers('ai_referral_agent_session', false) is present, so chain_complete "
+            "is true. Under the rc.2 count rule it was false (6 against 7).",
+            six,
+        ),
+        (
+            "103-agent-session-seven-with-discovery",
+            "ai_referral_agent_session with discovery and without delegation: v1.0.3 vector (b) "
+            "as published. Discovery is present but never expected (§3.1), so chain_complete is "
+            "true for the same reason as the six-artifact chain, not because discovery fills a "
+            "count.",
+            seven,
+        ),
+    ):
+        auth = next(r for r in records if r["artifact_type"] == "authorization")
+        out[name] = {
+            "description": description,
+            "spec_version": "aep-1.0.3",
+            "transaction_type": "ai_referral_agent_session",
+            "ed25519_public_key_base64": public,
+            "sealed_bundle_hash": auth["current_hash"],
+            "artifacts": records,
+            "expected_verification": {
+                "valid": True,
+                "hash_chain_intact": True,
+                "signatures_valid": True,
+                "chain_complete": True,
+                "artifacts_verified": len(records),
+            },
+        }
+    return out
+
+
 def run(out_dir: Path) -> dict[str, Any]:
     """Write the three vector files, re-verify each from disk, and return the results."""
     from .keys import public_key_from_base64
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    results: dict[str, Any] = {"layer": [], "ingestion": []}
+    results: dict[str, Any] = {"layer": [], "ingestion": [], "issue_103": []}
 
     for name, vector in layer_vectors().items():
         path = out_dir / f"{name}.json"
@@ -457,7 +525,9 @@ def run(out_dir: Path) -> dict[str, Any]:
                 "expected": loaded["expected_verification"],
                 "layer_rule": observed,
                 "missing_layers": missing,
-                "rc2_chain_complete": rc2.chain_complete,
+                "rc2_chain_complete": rc2_count_complete(
+                    loaded["artifacts"], loaded["transaction_type"]
+                ),
                 "rc2_errors": rc2.errors,
                 "seal_valid": rc2.seal_valid,
                 "match": observed == loaded["expected_verification"],
@@ -484,6 +554,35 @@ def run(out_dir: Path) -> dict[str, Any]:
                 "match": got == case["expected"] and not other,
             }
         )
+    for name, vector in issue_103_vectors().items():
+        path = out_dir / f"{name}.json"
+        path.write_text(json.dumps(vector, indent=2, ensure_ascii=False) + "\n")
+        loaded = json.loads(path.read_text())
+        v103 = verify_chain(
+            loaded["artifacts"],
+            public_key_from_base64(loaded["ed25519_public_key_base64"]),
+            transaction_type=loaded["transaction_type"],
+            sealed_bundle_hash=loaded["sealed_bundle_hash"],
+            verified_at=VERIFIED_AT,
+        )
+        observed = {key: v103.to_dict()[key] for key in loaded["expected_verification"]}
+        results["issue_103"].append(
+            {
+                "vector": name,
+                "artifacts": [a["artifact_type"] for a in loaded["artifacts"]],
+                "spec_version": v103.spec_version,
+                "expected": loaded["expected_verification"],
+                "observed": observed,
+                "seal_valid": v103.seal_valid,
+                "errors": v103.errors,
+                "warnings": v103.warnings,
+                "rc2_count_complete": rc2_count_complete(
+                    loaded["artifacts"], loaded["transaction_type"]
+                ),
+                "match": observed == loaded["expected_verification"] and v103.seal_valid is True,
+            }
+        )
+
     (out_dir / "results.json").write_text(json.dumps(results, indent=2) + "\n")
     return results
 
@@ -505,6 +604,19 @@ def format_report(results: dict[str, Any]) -> str:
     for r in results["ingestion"]:
         lines.append(
             f"| {r['case']} | {r['expected']} | {r['field_gate']} | {r['rc2_gate']} | "
+            f"{'PASS' if r['match'] else 'FAIL'} |"
+        )
+    lines += ["", "#103 discovery is never expected (ai_referral_agent_session, v1.0.3 rules)", ""]
+    lines.append(
+        "| vector | artifacts | valid | hash | sigs | seal | complete | rc.2 count | match |"
+    )
+    lines.append("|---|---|---|---|---|---|---|---|---|")
+    for r in results.get("issue_103", []):
+        o = r["observed"]
+        lines.append(
+            f"| {r['vector']} | {o['artifacts_verified']} | {o['valid']} | "
+            f"{o['hash_chain_intact']} | {o['signatures_valid']} | {r['seal_valid']} | "
+            f"{o['chain_complete']} | {r['rc2_count_complete']} | "
             f"{'PASS' if r['match'] else 'FAIL'} |"
         )
     return "\n".join(lines)
